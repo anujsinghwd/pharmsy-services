@@ -5,7 +5,7 @@ import morgan from 'morgan';
 import { env } from './config/env.js';
 import { csrfProtection, getAllowedOrigins } from './middleware/csrf.js';
 import { errorHandler } from './middleware/errorHandler.js';
-import { healthRouter } from './modules/health/health.routes.js';
+import { healthRouter, sendHealthStatus } from './modules/health/health.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { pharmacyRouter } from './modules/pharmacy/pharmacy.routes.js';
 import { medicinesRouter } from './modules/medicines/medicines.routes.js';
@@ -39,6 +39,8 @@ export function createApp() {
   app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
   app.use('/api', csrfProtection);
 
+  app.get('/', sendHealthStatus);
+  app.get('/api', sendHealthStatus);
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/pharmacy', pharmacyRouter);
