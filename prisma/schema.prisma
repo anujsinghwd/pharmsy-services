@@ -1,0 +1,494 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  PHARMACIST
+  BILLING_OPERATOR
+  STOCK_MANAGER
+}
+
+enum MovementType {
+  PURCHASE
+  PURCHASE_FREE
+  SALE
+  SALES_RETURN
+  PURCHASE_RETURN
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+  SALE_CANCELLATION
+}
+
+enum ReturnDisposition {
+  RESELLABLE
+  DAMAGED
+  OPENED
+  EXPIRED
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  CARD
+  BANK
+  CREDIT_NOTE
+}
+
+enum PaymentDirection {
+  CUSTOMER_RECEIPT
+  SUPPLIER_PAYMENT
+}
+
+enum PaymentStatus {
+  PAID
+  PARTIAL
+  UNPAID
+}
+
+enum InvoiceStatus {
+  FINALIZED
+  CANCELLED
+}
+
+model Pharmacy {
+  id                  String   @id @default(uuid())
+  name                String
+  address             String
+  city                String?
+  state               String?
+  pincode             String?
+  phone               String
+  email               String?
+  gstin               String?
+  dlNumber            String?
+  invoicePrefix       String   @default("INV")
+  nextInvoiceNumber   Int      @default(1)
+  nearExpiryDays      Int      @default(90)
+  defaultLowStockQty  Int      @default(20)
+  invoiceFooterNote   String?
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  users               User[]
+  medicines           Medicine[]
+  batches             MedicineBatch[]
+  stockMovements      StockMovement[]
+  suppliers           Supplier[]
+  customers           Customer[]
+  purchases           PurchaseInvoice[]
+  purchaseReturns     PurchaseReturn[]
+  sales               SaleInvoice[]
+  salesReturns        SalesReturn[]
+  payments            Payment[]
+  cashRegisters       DailyCashRegister[]
+  auditLogs           AuditLog[]
+}
+
+model User {
+  id             String   @id @default(uuid())
+  pharmacyId     String
+  pharmacy       Pharmacy @relation(fields: [pharmacyId], references: [id])
+  fullName       String
+  username       String   @unique
+  phone          String?
+  passwordHash   String
+  role           UserRole
+  permissions    Json     @default("{}")
+  isActive       Boolean  @default(true)
+  lastLoginAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  stockMovements StockMovement[]
+  purchases      PurchaseInvoice[]
+  sales          SaleInvoice[]
+  payments       Payment[]
+  cashClosings   DailyCashRegister[]
+  auditLogs      AuditLog[]
+}
+
+model Medicine {
+  id                   String   @id @default(uuid())
+  pharmacyId           String
+  pharmacy             Pharmacy @relation(fields: [pharmacyId], references: [id])
+  code                 String
+  name                 String
+  brandName            String?
+  genericSalt          String?
+  strength             String?
+  manufacturer         String?
+  category             String?
+  dosageForm           String?
+  packing              String?
+  baseUnit             String   @default("Tablet")
+  sellingUnit          String   @default("Strip")
+  conversionFactor     Int      @default(10)
+  hsn                  String?
+  gstRate              Decimal  @default(12.00) @db.Decimal(5, 2)
+  mrp                  Decimal  @db.Decimal(12, 2)
+  defaultPurchasePrice Decimal  @db.Decimal(12, 2)
+  defaultSellingPrice  Decimal  @db.Decimal(12, 2)
+  barcode              String?
+  scheduleClass        String?
+  minStockLevel        Int      @default(20)
+  isActive             Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  batches              MedicineBatch[]
+  stockMovements       StockMovement[]
+  purchaseItems        PurchaseItem[]
+  saleItems            SaleItem[]
+
+  @@unique([pharmacyId, code])
+  @@index([pharmacyId, name])
+  @@index([pharmacyId, barcode])
+}
+
+model MedicineBatch {
+  id                      String   @id @default(uuid())
+  pharmacyId              String
+  pharmacy                Pharmacy @relation(fields: [pharmacyId], references: [id])
+  medicineId              String
+  medicine                Medicine @relation(fields: [medicineId], references: [id])
+  batchNumber             String
+  mfgDate                 DateTime?
+  expiryDate              DateTime
+  purchasePrice           Decimal  @db.Decimal(12, 2)
+  mrp                     Decimal  @db.Decimal(12, 2)
+  sellingPrice            Decimal  @db.Decimal(12, 2)
+  availableQtyBaseUnits   Int      @default(0)
+  nonSellableQtyBaseUnits Int      @default(0)
+  isActive                Boolean  @default(true)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  stockMovements          StockMovement[]
+  purchaseItems           PurchaseItem[]
+  purchaseReturnItems     PurchaseReturnItem[]
+  saleItems               SaleItem[]
+  salesReturnItems        SalesReturnItem[]
+
+  @@unique([pharmacyId, medicineId, batchNumber])
+  @@index([pharmacyId, expiryDate])
+}
+
+model StockMovement {
+  id                    String       @id @default(uuid())
+  pharmacyId            String
+  pharmacy              Pharmacy     @relation(fields: [pharmacyId], references: [id])
+  medicineId            String
+  medicine              Medicine     @relation(fields: [medicineId], references: [id])
+  batchId               String
+  batch                 MedicineBatch @relation(fields: [batchId], references: [id])
+  movementType          MovementType
+  qtyChangeBaseUnits    Int
+  balanceAfterBaseUnits Int
+  referenceType         String
+  referenceId           String
+  reason                String?
+  createdById           String
+  createdBy             User         @relation(fields: [createdById], references: [id])
+  createdAt             DateTime     @default(now())
+
+  @@index([pharmacyId, medicineId, createdAt])
+  @@index([batchId, createdAt])
+}
+
+model Supplier {
+  id             String   @id @default(uuid())
+  pharmacyId     String
+  pharmacy       Pharmacy @relation(fields: [pharmacyId], references: [id])
+  name           String
+  contactPerson  String?
+  phone          String
+  email          String?
+  gstin          String?
+  address        String?
+  openingBalance Decimal  @default(0) @db.Decimal(12, 2)
+  currentBalance Decimal  @default(0) @db.Decimal(12, 2)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  purchases       PurchaseInvoice[]
+  purchaseReturns PurchaseReturn[]
+  payments        Payment[]
+
+  @@index([pharmacyId, name])
+}
+
+model Customer {
+  id                String   @id @default(uuid())
+  pharmacyId        String
+  pharmacy          Pharmacy @relation(fields: [pharmacyId], references: [id])
+  name              String
+  phone             String?
+  email             String?
+  address           String?
+  defaultDiscountPct Decimal @default(0) @db.Decimal(5, 2)
+  isCreditAllowed   Boolean  @default(false)
+  creditLimit       Decimal  @default(0) @db.Decimal(12, 2)
+  openingBalance    Decimal  @default(0) @db.Decimal(12, 2)
+  currentBalance    Decimal  @default(0) @db.Decimal(12, 2)
+  isDefaultCash     Boolean  @default(false)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  sales        SaleInvoice[]
+  salesReturns SalesReturn[]
+  payments     Payment[]
+
+  @@index([pharmacyId, phone])
+  @@index([pharmacyId, name])
+  @@index([pharmacyId, isDefaultCash])
+}
+
+model PurchaseInvoice {
+  id                    String        @id @default(uuid())
+  pharmacyId            String
+  pharmacy              Pharmacy      @relation(fields: [pharmacyId], references: [id])
+  supplierId            String
+  supplier              Supplier      @relation(fields: [supplierId], references: [id])
+  supplierInvoiceNumber String
+  invoiceDate           DateTime
+  subtotal              Decimal       @db.Decimal(12, 2)
+  discountAmount        Decimal       @default(0) @db.Decimal(12, 2)
+  gstAmount             Decimal       @default(0) @db.Decimal(12, 2)
+  totalAmount           Decimal       @db.Decimal(12, 2)
+  paidAmount            Decimal       @default(0) @db.Decimal(12, 2)
+  paymentStatus         PaymentStatus @default(UNPAID)
+  notes                 String?
+  createdById           String
+  createdBy             User          @relation(fields: [createdById], references: [id])
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  items              PurchaseItem[]
+  returns            PurchaseReturn[]
+  paymentAllocations PaymentAllocation[]
+
+  @@index([pharmacyId, supplierId, supplierInvoiceNumber])
+  @@index([pharmacyId, invoiceDate])
+}
+
+model PurchaseItem {
+  id                String          @id @default(uuid())
+  purchaseInvoiceId String
+  purchaseInvoice   PurchaseInvoice @relation(fields: [purchaseInvoiceId], references: [id])
+  medicineId        String
+  medicine          Medicine        @relation(fields: [medicineId], references: [id])
+  batchId           String
+  batch             MedicineBatch   @relation(fields: [batchId], references: [id])
+  qtyBaseUnits      Int
+  freeQtyBaseUnits  Int             @default(0)
+  purchasePrice     Decimal         @db.Decimal(12, 2)
+  mrp               Decimal         @db.Decimal(12, 2)
+  discountPct       Decimal         @default(0) @db.Decimal(5, 2)
+  gstRate           Decimal         @db.Decimal(5, 2)
+  gstAmount         Decimal         @db.Decimal(12, 2)
+  lineTotal         Decimal         @db.Decimal(12, 2)
+}
+
+model PurchaseReturn {
+  id                String           @id @default(uuid())
+  pharmacyId        String
+  pharmacy          Pharmacy         @relation(fields: [pharmacyId], references: [id])
+  supplierId        String
+  supplier          Supplier         @relation(fields: [supplierId], references: [id])
+  purchaseInvoiceId String?
+  purchaseInvoice   PurchaseInvoice? @relation(fields: [purchaseInvoiceId], references: [id])
+  returnNumber      String
+  returnDate        DateTime         @default(now())
+  reason            String
+  totalAmount       Decimal          @db.Decimal(12, 2)
+  createdById       String
+  createdAt         DateTime         @default(now())
+
+  items PurchaseReturnItem[]
+
+  @@unique([pharmacyId, returnNumber])
+  @@index([pharmacyId, returnDate])
+}
+
+model PurchaseReturnItem {
+  id               String         @id @default(uuid())
+  purchaseReturnId String
+  purchaseReturn   PurchaseReturn @relation(fields: [purchaseReturnId], references: [id])
+  batchId          String
+  batch            MedicineBatch  @relation(fields: [batchId], references: [id])
+  qtyBaseUnits     Int
+  unitPrice        Decimal        @db.Decimal(12, 2)
+  lineTotal        Decimal        @db.Decimal(12, 2)
+}
+
+model SaleInvoice {
+  id                     String        @id @default(uuid())
+  pharmacyId             String
+  pharmacy               Pharmacy      @relation(fields: [pharmacyId], references: [id])
+  customerId             String
+  customer               Customer      @relation(fields: [customerId], references: [id])
+  invoiceNumber          String
+  invoiceDate            DateTime      @default(now())
+  subtotal               Decimal       @db.Decimal(12, 2)
+  itemDiscountTotal      Decimal       @default(0) @db.Decimal(12, 2)
+  customerDiscountAmount Decimal       @default(0) @db.Decimal(12, 2)
+  gstAmount              Decimal       @default(0) @db.Decimal(12, 2)
+  totalAmount            Decimal       @db.Decimal(12, 2)
+  paidAmount             Decimal       @default(0) @db.Decimal(12, 2)
+  balanceDue             Decimal       @default(0) @db.Decimal(12, 2)
+  paymentStatus          PaymentStatus @default(PAID)
+  status                 InvoiceStatus @default(FINALIZED)
+  cancellationReason     String?
+  cancelledAt            DateTime?
+  createdById            String
+  createdBy              User          @relation(fields: [createdById], references: [id])
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+
+  items              SaleItem[]
+  returns            SalesReturn[]
+  paymentAllocations PaymentAllocation[]
+
+  @@unique([pharmacyId, invoiceNumber])
+  @@index([pharmacyId, invoiceDate])
+}
+
+model SaleItem {
+  id            String        @id @default(uuid())
+  saleInvoiceId String
+  saleInvoice   SaleInvoice   @relation(fields: [saleInvoiceId], references: [id])
+  medicineId    String
+  medicine      Medicine      @relation(fields: [medicineId], references: [id])
+  batchId       String
+  batch         MedicineBatch @relation(fields: [batchId], references: [id])
+  soldUnitName  String
+  soldQty       Int
+  baseUnitsSold Int
+  unitPrice     Decimal       @db.Decimal(12, 2)
+  discountPct   Decimal       @default(0) @db.Decimal(5, 2)
+  gstRate       Decimal       @db.Decimal(5, 2)
+  gstAmount     Decimal       @db.Decimal(12, 2)
+  lineTotal     Decimal       @db.Decimal(12, 2)
+}
+
+model SalesReturn {
+  id            String       @id @default(uuid())
+  pharmacyId    String
+  pharmacy      Pharmacy     @relation(fields: [pharmacyId], references: [id])
+  saleInvoiceId String?
+  saleInvoice   SaleInvoice? @relation(fields: [saleInvoiceId], references: [id])
+  customerId    String
+  customer      Customer     @relation(fields: [customerId], references: [id])
+  returnNumber  String
+  returnDate    DateTime     @default(now())
+  reason        String
+  refundMode    PaymentMode  @default(CASH)
+  totalAmount   Decimal      @db.Decimal(12, 2)
+  createdById   String
+  createdAt     DateTime     @default(now())
+
+  items SalesReturnItem[]
+
+  @@unique([pharmacyId, returnNumber])
+  @@index([pharmacyId, returnDate])
+}
+
+model SalesReturnItem {
+  id            String            @id @default(uuid())
+  salesReturnId String
+  salesReturn   SalesReturn       @relation(fields: [salesReturnId], references: [id])
+  batchId       String
+  batch         MedicineBatch     @relation(fields: [batchId], references: [id])
+  qtyBaseUnits  Int
+  disposition   ReturnDisposition @default(RESELLABLE)
+  unitPrice     Decimal           @db.Decimal(12, 2)
+  lineTotal     Decimal           @db.Decimal(12, 2)
+}
+
+model Payment {
+  id                String           @id @default(uuid())
+  pharmacyId        String
+  pharmacy          Pharmacy         @relation(fields: [pharmacyId], references: [id])
+  direction         PaymentDirection
+  customerId        String?
+  customer          Customer?        @relation(fields: [customerId], references: [id])
+  supplierId        String?
+  supplier          Supplier?        @relation(fields: [supplierId], references: [id])
+  mode              PaymentMode
+  amount            Decimal          @db.Decimal(12, 2)
+  allocatedAmount   Decimal          @default(0) @db.Decimal(12, 2)
+  unallocatedAmount Decimal          @default(0) @db.Decimal(12, 2)
+  referenceNumber   String?
+  notes             String?
+  paymentDate       DateTime         @default(now())
+  createdById       String
+  createdBy         User             @relation(fields: [createdById], references: [id])
+  createdAt         DateTime         @default(now())
+
+  allocations PaymentAllocation[]
+
+  @@index([pharmacyId, paymentDate])
+}
+
+model PaymentAllocation {
+  id                String           @id @default(uuid())
+  paymentId         String
+  payment           Payment          @relation(fields: [paymentId], references: [id])
+  saleInvoiceId     String?
+  saleInvoice       SaleInvoice?     @relation(fields: [saleInvoiceId], references: [id])
+  purchaseInvoiceId String?
+  purchaseInvoice   PurchaseInvoice? @relation(fields: [purchaseInvoiceId], references: [id])
+  allocatedAmount   Decimal          @db.Decimal(12, 2)
+}
+
+model DailyCashRegister {
+  id                   String   @id @default(uuid())
+  pharmacyId           String
+  pharmacy             Pharmacy @relation(fields: [pharmacyId], references: [id])
+  businessDate         DateTime @db.Date
+  openingCash          Decimal  @default(0) @db.Decimal(12, 2)
+  cashSales            Decimal  @default(0) @db.Decimal(12, 2)
+  upiSales             Decimal  @default(0) @db.Decimal(12, 2)
+  cardSales            Decimal  @default(0) @db.Decimal(12, 2)
+  bankSales            Decimal  @default(0) @db.Decimal(12, 2)
+  cashRefunds          Decimal  @default(0) @db.Decimal(12, 2)
+  cashReceipts         Decimal  @default(0) @db.Decimal(12, 2)
+  supplierCashPayments Decimal  @default(0) @db.Decimal(12, 2)
+  expectedClosingCash  Decimal  @default(0) @db.Decimal(12, 2)
+  physicalClosingCash  Decimal? @db.Decimal(12, 2)
+  cashDifference       Decimal? @db.Decimal(12, 2)
+  discrepancyReason    String?
+  closedById           String?
+  closedBy             User?    @relation(fields: [closedById], references: [id])
+  closedAt             DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([pharmacyId, businessDate])
+}
+
+model AuditLog {
+  id            String   @id @default(uuid())
+  pharmacyId    String
+  pharmacy      Pharmacy @relation(fields: [pharmacyId], references: [id])
+  entityType    String
+  entityId      String
+  action        String
+  oldValues     Json?
+  newValues     Json?
+  reason        String?
+  performedById String
+  performedBy   User     @relation(fields: [performedById], references: [id])
+  createdAt     DateTime @default(now())
+
+  @@index([pharmacyId, entityType, createdAt])
+}

@@ -1,0 +1,43 @@
+{
+  "name": "pharmacy-backend",
+  "version": "1.0.0",
+  "description": "Pharmacy Management System - Phase 1 Backend API (Express.js + TypeScript + PostgreSQL/Prisma)",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "db:seed:multitenant": "tsx prisma/seed-multitenant.ts",
+    "db:generate:e2e": "tsx prisma/generate-e2e-data.ts",
+    "db:seed:medicines": "tsx prisma/seed-medicines.ts",
+    "verify:multitenant": "tsx prisma/verify-multitenant.ts",
+    "verify:acceptance": "tsx prisma/verify-acceptance.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.5.0",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/morgan": "^1.9.9",
+    "@types/node": "^22.13.10",
+    "prisma": "^6.5.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

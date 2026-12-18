@@ -1,0 +1,119 @@
+import type { Prisma } from '@prisma/client';
+import { prisma, type DbClient } from '../../db/prisma.js';
+import type { UpdateCustomerInput } from './customers.schema.js';
+
+function buildCustomerWhere(
+  pharmacyId: string,
+  options: { query?: string; includeInactive?: boolean },
+): Prisma.CustomerWhereInput {
+  const q = options.query?.trim() ?? '';
+  return {
+    pharmacyId,
+    ...(options.includeInactive ? {} : { isActive: true }),
+    ...(q
+      ? {
+          OR: [
+            { name: { contains: q, mode: 'insensitive' } },
+            { phone: { contains: q } },
+          ],
+        }
+      : {}),
+  };
+}
+
+export const customersRepository = {
+  search(
+    pharmacyId: string,
+    options: { query?: string; includeInactive?: boolean; skip?: number; take?: number },
+    db: DbClient = prisma,
+  ) {
+    return db.customer.findMany({
+      where: buildCustomerWhere(pharmacyId, options),
+      orderBy: [{ isDefaultCash: 'desc' }, { name: 'asc' }],
+      ...(options.skip !== undefined ? { skip: options.skip } : {}),
+      ...(options.take !== undefined ? { take: options.take } : {}),
+    });
+  },
+
+  countSearch(
+    pharmacyId: string,
+    options: { query?: string; includeInactive?: boolean },
+    db: DbClient = prisma,
+  ) {
+    return db.customer.count({ where: buildCustomerWhere(pharmacyId, options) });
+  },
+
+  findByIdInPharmacy(id: string, pharmacyId: string, db: DbClient = prisma) {
+    return db.customer.findFirst({ where: { id, pharmacyId } });
+  },
+
+  findDefaultCashCustomer(pharmacyId: string, db: DbClient = prisma) {
+    return db.customer.findFirst({ where: { pharmacyId, isDefaultCash: true } });
+  },
+
+  create(
+    data: {
+      pharmacyId: string;
+      name: string;
+      phone?: string;
+      email?: string;
+      address?: string;
+      defaultDiscountPct: number;
+      isCreditAllowed: boolean;
+      creditLimit: number;
+      openingBalance: number;
+      currentBalance: number;
+      isDefaultCash?: boolean;
+    },
+    db: DbClient = prisma,
+  ) {
+    return db.customer.create({ data });
+  },
+
+  update(
+    id: string,
+    data: UpdateCustomerInput & { currentBalanceDelta?: number },
+    db: DbClient = prisma,
+  ) {
+    const { currentBalanceDelta, ...fields } = data;
+    return db.customer.update({
+      where: { id },
+      data: {
+        ...fields,
+        ...(currentBalanceDelta && currentBalanceDelta !== 0
+          ? { currentBalance: { increment: currentBalanceDelta } }
+          : {}),
+      },
+    });
+  },
+
+  adjustBalance(id: string, delta: number, db: DbClient = prisma) {
+    return db.customer.update({
+      where: { id },
+      data: { currentBalance: { increment: delta } },
+    });
+  },
+
+  async findLedgerTransactions(
+    customerId: string,
+    pharmacyId: string,
+    db: DbClient = prisma,
+  ) {
+    const [sales, returns, receipts] = await Promise.all([
+      db.saleInvoice.findMany({
+        where: { customerId, pharmacyId },
+        orderBy: { invoiceDate: 'desc' },
+      }),
+      db.salesReturn.findMany({
+        where: { customerId, pharmacyId },
+        orderBy: { returnDate: 'desc' },
+      }),
+      db.payment.findMany({
+        where: { customerId, pharmacyId, direction: 'CUSTOMER_RECEIPT' },
+        orderBy: { paymentDate: 'desc' },
+      }),
+    ]);
+
+    return { sales, returns, receipts };
+  },
+};

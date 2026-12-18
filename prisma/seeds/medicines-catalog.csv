@@ -1,0 +1,50 @@
+code,name,brandName,genericSalt,strength,manufacturer,category,dosageForm,packing,baseUnit,sellingUnit,conversionFactor,hsn,gstRate,mrp,defaultPurchasePrice,defaultSellingPrice,barcode,scheduleClass,minStockLevel
+TAB-001,Dolo 650mg Tablet,Dolo,Paracetamol,650mg,Micro Labs,Analgesic / Antipyretic,Tablet,15 Tabs / Strip,Tablet,Strip,15,3004,12,33.6,24,31.5,8901234500011,OTC,45
+TAB-002,Combiflam Tablet,Combiflam,Ibuprofen + Paracetamol,400mg + 325mg,Sanofi,Analgesic / Antipyretic,Tablet,20 Tabs / Strip,Tablet,Strip,20,3004,12,46,33,44,8901234500012,Schedule H,40
+TAB-003,Augmentin 625 Duo Tablet,Augmentin,Amoxycillin + Clavulanic Acid,500mg + 125mg,GSK,Antibiotic,Tablet,10 Tabs / Strip,Tablet,Strip,10,3004,12,223,165,210,8901234500013,Schedule H1,30
+TAB-004,Azithral 500mg Tablet,Azithral,Azithromycin,500mg,Alembic,Antibiotic,Tablet,5 Tabs / Strip,Tablet,Strip,5,3004,12,132,94,125,8901234500014,Schedule H,25
+TAB-005,Telma 40 Tablet,Telma,Telmisartan,40mg,Glenmark,Cardiac,Tablet,15 Tabs / Strip,Tablet,Strip,15,3004,12,225,162,210,8901234500015,Schedule H,30
+TAB-006,Ecosprin 75mg Tablet,Ecosprin,Aspirin,75mg,USV,Cardiac,Tablet,14 Tabs / Strip,Tablet,Strip,14,3004,5,11,7.5,10.5,8901234500016,OTC,42
+TAB-007,Glycomet-GP 2 Tablet,Glycomet-GP,Glimepiride + Metformin,2mg + 500mg,USV,Antidiabetic,Tablet,15 Tabs / Strip,Tablet,Strip,15,3004,5,195,142,185,8901234500017,Schedule H,30
+TAB-008,Thyronorm 50mcg Tablet,Thyronorm,Levothyroxine Sodium,50mcg,Abbott,Hormonal / Thyroid,Tablet,120 Tabs / Bottle,Bottle,Bottle,1,3004,5,215,160,205,8901234500018,Schedule H,10
+TAB-009,Montair LC Tablet,Montair LC,Montelukast + Levocetirizine,10mg + 5mg,Cipla,Respiratory,Tablet,15 Tabs / Strip,Tablet,Strip,15,3004,12,310,225,290,8901234500019,Schedule H,30
+TAB-010,Allegra 120mg Tablet,Allegra,Fexofenadine,120mg,Sanofi,Antiallergic,Tablet,10 Tabs / Strip,Tablet,Strip,10,3004,12,238,175,225,8901234500020,Schedule H,20
+CAP-001,Pan-D Capsule,Pan-D,Pantoprazole + Domperidone,40mg + 30mg SR,Alkem,Antacid / Gastro,Capsule,15 Caps / Strip,Capsule,Strip,15,3004,12,210,152,195,8901234500021,Schedule H,45
+CAP-002,Omez 20 Capsule,Omez,Omeprazole,20mg,Dr. Reddy's,Antacid / Gastro,Capsule,20 Caps / Strip,Capsule,Strip,20,3004,12,64,46,60,8901234500022,Schedule H,40
+CAP-003,Becosules Capsule,Becosules,Vitamin B-Complex + Vitamin C,Standard,Pfizer,Vitamin / Supplement,Capsule,20 Caps / Strip,Capsule,Strip,20,3004,18,55,39,52,8901234500023,OTC,40
+CAP-004,Evion 400 Capsule,Evion,Tocopheryl Acetate (Vitamin E),400mg,P&G Health,Vitamin / Supplement,Capsule,10 Caps / Strip,Capsule,Strip,10,3004,18,42,30,40,8901234500024,OTC,30
+CAP-005,Mox 500mg Capsule,Mox,Amoxycillin,500mg,Sun Pharma,Antibiotic,Capsule,15 Caps / Strip,Capsule,Strip,15,3004,12,115,82,108,8901234500025,Schedule H,30
+SYR-001,Benadryl Cough Formula Syrup 150ml,Benadryl,Diphenhydramine + Ammonium Chloride,150ml,JNTL Consumer Health,Respiratory,Syrup,150ml Bottle,Bottle,Bottle,1,3004,12,148,106,140,8901234500031,Schedule H,12
+SYR-002,Ascoril LS Expectorant Syrup 100ml,Ascoril LS,Levosalbutamol + Ambroxol + Guaifenesin,100ml,Glenmark,Respiratory,Syrup,100ml Bottle,Bottle,Bottle,1,3004,12,135,96,128,8901234500032,Schedule H,12
+SYR-003,Digene Antacid Gel Mint Syrup 200ml,Digene,Magnesium Hydroxide + Simethicone,200ml,Abbott,Antacid / Gastro,Syrup,200ml Bottle,Bottle,Bottle,1,3004,12,165,118,156,8901234500033,OTC,10
+SYR-004,Cremaffin Plus Laxative Syrup 225ml,Cremaffin Plus,Liquid Paraffin + Milk of Magnesia + Sodium Picosulfate,225ml,Abbott,Antacid / Gastro,Syrup,225ml Bottle,Bottle,Bottle,1,3004,12,245,178,232,8901234500034,OTC,8
+SYR-005,Zincovit Pediatric Syrup 200ml,Zincovit,Multivitamin + Multimineral + Zinc,200ml,Apex Laboratories,Vitamin / Supplement,Syrup,200ml Bottle,Bottle,Bottle,1,2106,18,145,102,136,8901234500035,OTC,10
+SYR-006,Liv.52 Syrup 200ml,Liv.52,Capparis Spinosa + Cichorium Intybus,200ml,Himalaya Wellness,Antacid / Gastro,Syrup,200ml Bottle,Bottle,Bottle,1,3003,12,170,122,160,8901234500036,OTC,10
+SUS-001,Calpol Paediatric Suspension 60ml,Calpol,Paracetamol Paediatric Oral Suspension,120mg/5ml,GSK,Pediatric,Suspension,60ml Bottle,Bottle,Bottle,1,3004,12,38,27,36,8901234500041,OTC,15
+SUS-002,Augmentin DDS Dry Syrup 30ml,Augmentin DDS,Amoxycillin + Clavulanic Acid,457mg/5ml,GSK,Pediatric,Suspension,30ml Dry Syrup Bottle,Bottle,Bottle,1,3004,12,162,118,152,8901234500042,Schedule H1,10
+SUS-003,Taxim-O Forte Dry Syrup 30ml,Taxim-O,Cefixime Oral Suspension,100mg/5ml,Alkem,Pediatric,Suspension,30ml Dry Syrup Bottle,Bottle,Bottle,1,3004,12,76,54,72,8901234500043,Schedule H,10
+INJ-001,Monocef 1g Injection,Monocef,Ceftriaxone,1g IV/IM,Aristo Pharmaceuticals,Antibiotic,Injection,1 Vial + Water for Injection,Vial,Vial,1,3004,12,69,46,64,8901234500051,Schedule H1,15
+INJ-002,Pan 40 IV Injection,Pan IV,Pantoprazole Sodium,40mg IV,Alkem,Antacid / Gastro,Injection,1 Vial,Vial,Vial,1,3004,12,54,36,50,8901234500052,Schedule H,15
+INJ-003,Emeset 2mg/ml Injection 2ml,Emeset,Ondansetron,4mg / 2ml,Cipla,Antacid / Gastro,Injection,5 Ampoules / Box,Ampoule,Box,5,3004,12,68,45,64,8901234500053,Schedule H,15
+INJ-004,Dynapar AQ Injection 1ml,Dynapar AQ,Diclofenac Sodium,75mg / 1ml,Troikaa Pharmaceuticals,Analgesic / Antipyretic,Injection,5 Ampoules / Box,Ampoule,Box,5,3004,12,145,102,135,8901234500054,Schedule H,15
+INJ-005,Mixtard 30 HM 40IU/ml Vial 10ml,Mixtard 30,Human Insulin Isophane + Soluble Insulin,40IU/ml 10ml,Novo Nordisk,Antidiabetic,Injection,10ml Vial,Vial,Vial,1,3004,5,166,128,160,8901234500055,Schedule H,8
+INJ-006,Neurobion Forte RF Injection 2ml,Neurobion Forte,Mecobalamin + Pyridoxine + Nicotinamide,2ml,P&G Health,Vitamin / Supplement,Injection,10 Ampoules / Box,Ampoule,Box,10,3004,12,180,128,170,8901234500056,OTC,20
+INJ-007,NS 0.9% Sodium Chloride IV Infusion 500ml,Nirlife NS,Sodium Chloride 0.9% w/v,500ml,Nirma Healthcare,Critical Care / IV Fluids,Injection,500ml IV Bottle,Bottle,Bottle,1,3004,5,36,24,34,8901234500057,Schedule H,20
+DRP-001,Refresh Tears Eye Drops 10ml,Refresh Tears,Carboxymethylcellulose Sodium,0.5% w/v,AbbVie / Allergan,Ophthalmic / ENT,Drops,10ml Dropper Vial,Bottle,Bottle,1,3004,12,164,118,155,8901234500061,OTC,10
+DRP-002,Ciplox Eye/Ear Drops 10ml,Ciplox,Ciprofloxacin,0.3% w/v,Cipla,Ophthalmic / ENT,Drops,10ml Dropper Bottle,Bottle,Bottle,1,3004,12,21,15,20,8901234500062,Schedule H,15
+DRP-003,Otrivin Oxy Fast Relief Nasal Drops 10ml,Otrivin,Oxymetazoline Hydrochloride,0.05% w/v,Haleon,Ophthalmic / ENT,Drops,10ml Bottle,Bottle,Bottle,1,3004,12,110,79,104,8901234500063,OTC,12
+CRM-001,Betadine 5% Antiseptic Ointment 20g,Betadine,Povidone Iodine,5% w/w,Win-Medicare,Dermatology,Cream / Ointment,20g Tube,Tube,Tube,1,3004,12,135,96,126,8901234500071,OTC,15
+CRM-002,Candid-B Antifungal Cream 20g,Candid-B,Clotrimazole + Beclometasone,1% + 0.025%,Glenmark,Dermatology,Cream / Ointment,20g Tube,Tube,Tube,1,3004,12,158,114,148,8901234500072,Schedule H,10
+CRM-003,Soframycin Skin Cream 30g,Soframycin,Framycetin Sulphate,1% w/w,Sanofi,Dermatology,Cream / Ointment,30g Tube,Tube,Tube,1,3004,12,62,44,58,8901234500073,OTC,15
+GEL-001,Volini Pain Relief Gel 30g,Volini,Diclofenac Diethylamine + Methyl Salicylate,30g,Sun Pharma,Analgesic / Antipyretic,Gel,30g Tube,Tube,Tube,1,3004,12,145,104,136,8901234500081,OTC,12
+GEL-002,Dologel-CT Oral Ulcer Gel 15g,Dologel-CT,Choline Salicylate + Lidocaine,15g,Dr. Reddy's,Dermatology,Gel,15g Tube,Tube,Tube,1,3004,12,115,82,108,8901234500082,OTC,10
+INH-001,Asthalin 100mcg Inhaler,Asthalin,Salbutamol,100mcg / 200 MD,Cipla,Respiratory,Inhaler,200 Metered Doses,Inhaler,Inhaler,1,3004,12,175,128,165,8901234500091,Schedule H,8
+INH-002,Budecort 200mcg Inhaler,Budecort,Budesonide,200mcg / 200 MD,Cipla,Respiratory,Inhaler,200 Metered Doses,Inhaler,Inhaler,1,3004,12,420,310,395,8901234500092,Schedule H,6
+INH-003,Duolin Respules 2.5ml,Duolin,Ipratropium Bromide + Levosalbutamol,2.5ml,Cipla,Respiratory,Inhaler,5 Respules / Pack,Respule,Pack,5,3004,12,155,112,145,8901234500093,Schedule H,15
+PWD-001,Electral ORS Powder 21.8g,Electral,WHO Formula Oral Rehydration Salts,21.8g,FDC Limited,OTC / General,Powder,10 Sachets / Box,Sachet,Box,10,3004,12,225,160,210,8901234500101,OTC,30
+PWD-002,Eno Fruit Salt Regular Sachet 5g,Eno,Svarjiksara + Nimbukamlam,5g,Haleon,Antacid / Gastro,Powder,30 Sachets / Box,Sachet,Box,30,3004,18,300,220,285,8901234500102,OTC,30
+PWD-003,Candid Clotrimazole Dusting Powder 100g,Candid,Clotrimazole,1% w/w 100g,Glenmark,Dermatology,Powder,100g Bottle,Bottle,Bottle,1,3004,12,165,118,155,8901234500103,OTC,10
+OTH-001,Volini Pain Relief Spray 60g,Volini,Diclofenac Diethylamine,60g Spray,Sun Pharma,OTC / General,Other,60g Can,Spray,Spray,1,3004,12,215,155,200,8901234500111,OTC,10
+OTH-002,Dulcoflex 10mg Suppository,Dulcoflex,Bisacodyl,10mg,Sanofi,Antacid / Gastro,Other,5 Suppositories / Box,Suppository,Box,5,3004,12,90,64,85,8901234500112,OTC,10
+OTH-003,Accu-Chek Active Blood Glucose Test Strips,Accu-Chek,Diagnostic Glucose Test Strips,50 Strips,Roche Diabetes Care,Antidiabetic,Other,50 Strips / Box,Strip,Box,50,3822,12,1149,860,1050,8901234500113,OTC,50
+OTH-004,Sterile Crepe Bandage 10cm x 4m,DynaCrepe,Cotton Elastic Compression Bandage,10cm x 4m,Dynamic Techno Medicals,OTC / General,Other,1 Roll,Roll,Roll,1,3005,12,125,80,115,8901234500114,OTC,12
