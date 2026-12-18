@@ -56,6 +56,42 @@ enum InvoiceStatus {
   CANCELLED
 }
 
+enum IntegrationProvider {
+  CLOUDINARY
+}
+
+enum DocumentCategory {
+  DRUG_LICENSE_20
+  DRUG_LICENSE_21
+  PHARMACIST_REGISTRATION
+  GST_CERTIFICATE
+  SHOP_ESTABLISHMENT
+  FSSAI_LICENSE
+  TRADE_LICENSE
+  FIRE_NOC
+  BMW_AUTHORIZATION
+  LEASE_AGREEMENT
+  INSURANCE_POLICY
+  NARCOTIC_PERMIT
+  PAN_TAN
+  OTHER
+}
+
+enum SubscriptionPlan {
+  TRIAL
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  EXPIRED
+  SUSPENDED
+}
+
 model Pharmacy {
   id                  String   @id @default(uuid())
   name                String
@@ -71,10 +107,15 @@ model Pharmacy {
   nextInvoiceNumber   Int      @default(1)
   nearExpiryDays      Int      @default(90)
   defaultLowStockQty  Int      @default(20)
-  invoiceFooterNote   String?
-  isActive            Boolean  @default(true)
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  invoiceFooterNote    String?
+  isActive             Boolean            @default(true)
+  subscriptionPlan     SubscriptionPlan   @default(TRIAL)
+  subscriptionStatus   SubscriptionStatus @default(TRIAL)
+  subscriptionStartsAt DateTime           @default(now())
+  subscriptionEndsAt   DateTime?
+  subscriptionNotes    String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
 
   users               User[]
   medicines           Medicine[]
@@ -89,6 +130,9 @@ model Pharmacy {
   payments            Payment[]
   cashRegisters       DailyCashRegister[]
   auditLogs           AuditLog[]
+  integrations        PharmacyIntegration[]
+  businessDocuments   BusinessDocument[]
+  superAdminAuditLogs SuperAdminAuditLog[]
 }
 
 model User {
@@ -112,6 +156,8 @@ model User {
   payments       Payment[]
   cashClosings   DailyCashRegister[]
   auditLogs      AuditLog[]
+  configuredIntegrations PharmacyIntegration[]
+  uploadedDocuments      BusinessDocument[]
 }
 
 model Medicine {
@@ -491,4 +537,85 @@ model AuditLog {
   createdAt     DateTime @default(now())
 
   @@index([pharmacyId, entityType, createdAt])
+}
+
+model PharmacyIntegration {
+  id              String              @id @default(uuid())
+  pharmacyId      String
+  pharmacy        Pharmacy            @relation(fields: [pharmacyId], references: [id])
+  provider        IntegrationProvider
+  isEnabled       Boolean             @default(true)
+  publicConfig    Json                @default("{}")
+  encryptedSecret String?
+  lastTestedAt    DateTime?
+  lastTestStatus  String?
+  lastTestMessage String?
+  configuredById  String?
+  configuredBy    User?               @relation(fields: [configuredById], references: [id])
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@unique([pharmacyId, provider])
+  @@index([pharmacyId])
+}
+
+model BusinessDocument {
+  id                     String           @id @default(uuid())
+  pharmacyId             String
+  pharmacy               Pharmacy         @relation(fields: [pharmacyId], references: [id])
+  title                  String
+  category               DocumentCategory
+  documentNumber         String?
+  issuingAuthority       String?
+  holderName             String?
+  issueDate              DateTime?        @db.Date
+  expiryDate             DateTime?        @db.Date
+  reminderDays           Int              @default(30)
+  notes                  String?
+  fileName               String
+  mimeType               String
+  fileSizeBytes          Int
+  cloudinaryPublicId     String
+  cloudinaryUrl          String
+  cloudinaryResourceType String           @default("image")
+  cloudinaryFormat       String?
+  uploadedById           String
+  uploadedBy             User             @relation(fields: [uploadedById], references: [id])
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+
+  @@index([pharmacyId, expiryDate])
+  @@index([pharmacyId, category])
+}
+
+model SuperAdmin {
+  id           String    @id @default(uuid())
+  fullName     String
+  username     String    @unique
+  email        String?
+  passwordHash String
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  auditLogs SuperAdminAuditLog[]
+}
+
+model SuperAdminAuditLog {
+  id           String     @id @default(uuid())
+  superAdminId String
+  superAdmin   SuperAdmin @relation(fields: [superAdminId], references: [id])
+  pharmacyId   String?
+  pharmacy     Pharmacy?  @relation(fields: [pharmacyId], references: [id])
+  entityType   String
+  entityId     String
+  action       String
+  oldValues    Json?
+  newValues    Json?
+  reason       String?
+  createdAt    DateTime   @default(now())
+
+  @@index([superAdminId, createdAt])
+  @@index([pharmacyId, createdAt])
 }

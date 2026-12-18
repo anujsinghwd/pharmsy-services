@@ -14,6 +14,7 @@ import { paymentsService } from '../src/modules/payments/payments.service.js';
 import { pharmacyService } from '../src/modules/pharmacy/pharmacy.service.js';
 import { purchasesService } from '../src/modules/purchases/purchases.service.js';
 import { salesService } from '../src/modules/sales/sales.service.js';
+import { ensureDefaultSuperAdmin } from './seed-superadmin.js';
 
 function daysFromNow(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString();
@@ -32,7 +33,10 @@ function loadCatalogMedicines(): MedicineInput[] {
 
 export async function wipeDatabase() {
   await prisma.$transaction([
+    prisma.superAdminAuditLog.deleteMany(),
     prisma.auditLog.deleteMany(),
+    prisma.businessDocument.deleteMany(),
+    prisma.pharmacyIntegration.deleteMany(),
     prisma.dailyCashRegister.deleteMany(),
     prisma.paymentAllocation.deleteMany(),
     prisma.payment.deleteMany(),
@@ -58,6 +62,10 @@ async function seedMultiTenantPharmacies() {
   const shouldReset = process.argv.includes('--reset');
   if (shouldReset) {
     console.log('Removing all existing data from database (--reset)...');
+    await wipeDatabase();
+  }
+
+  await ensureDefaultSuperAdmin();
     await wipeDatabase();
   }
 

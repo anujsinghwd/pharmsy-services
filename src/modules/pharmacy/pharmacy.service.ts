@@ -1,9 +1,11 @@
 import bcrypt from 'bcryptjs';
-import { UserRole } from '@prisma/client';
+import { SubscriptionPlan, SubscriptionStatus, UserRole } from '@prisma/client';
 import { prisma } from '../../db/prisma.js';
 import { runPaginatedQuery, type PaginationParams } from '../../lib/pagination.js';
+import { addOneMonth } from '../../lib/subscription.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { auditRepository } from '../audit/audit.repository.js';
+import { authRepository } from '../auth/auth.repository.js';
 import { authService } from '../auth/auth.service.js';
 import { customersRepository } from '../parties/customers.repository.js';
 import { pharmacyRepository } from './pharmacy.repository.js';
@@ -18,11 +20,14 @@ import type {
 export const pharmacyService = {
   async setup(input: SetupInput) {
     const existingUser = await pharmacyRepository.findUserByUsername(input.username);
-    if (existingUser) {
+    const existingAdmin = await authRepository.findSuperAdminByUsername(input.username);
+    if (existingUser || existingAdmin) {
       throw new AppError(409, `Username "${input.username}" is already taken`);
     }
 
     const passwordHash = await bcrypt.hash(input.password, 10);
+    const registeredAt = new Date();
+    const defaultEndsAt = addOneMonth(registeredAt);
 
     return prisma.$transaction(async (tx) => {
       const pharmacy = await pharmacyRepository.createPharmacy(
@@ -37,6 +42,10 @@ export const pharmacyService = {
           gstin: input.gstin,
           dlNumber: input.dlNumber,
           invoicePrefix: input.invoicePrefix,
+          subscriptionPlan: SubscriptionPlan.TRIAL,
+          subscriptionStatus: SubscriptionStatus.TRIAL,
+          subscriptionStartsAt: registeredAt,
+          subscriptionEndsAt: defaultEndsAt,
         },
         tx,
       );
@@ -147,7 +156,8 @@ export const pharmacyService = {
 
   async createUser(pharmacyId: string, actorId: string, input: CreateUserInput) {
     const existing = await pharmacyRepository.findUserByUsername(input.username);
-    if (existing) {
+    const existingAdmin = await authRepository.findSuperAdminByUsername(input.username);
+    if (existing || existingAdmin) {
       throw new AppError(409, `Username "${input.username}" is already taken`);
     }
 

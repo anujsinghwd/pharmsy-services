@@ -1,4 +1,4 @@
-import type { Prisma, UserRole } from '@prisma/client';
+import { SubscriptionPlan, SubscriptionStatus, type Prisma, type UserRole } from '@prisma/client';
 import { prisma, type DbClient } from '../../db/prisma.js';
 import type { UpdateProfileInput, UpdateUserInput } from './pharmacy.schema.js';
 
@@ -27,6 +27,10 @@ export const pharmacyRepository = {
       gstin?: string;
       dlNumber?: string;
       invoicePrefix: string;
+      subscriptionPlan?: SubscriptionPlan;
+      subscriptionStatus?: SubscriptionStatus;
+      subscriptionStartsAt?: Date;
+      subscriptionEndsAt?: Date | null;
     },
     db: DbClient = prisma,
   ) {
