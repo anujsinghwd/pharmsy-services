@@ -26,6 +26,8 @@ import { superAdminRouter } from './modules/super-admin/superAdmin.routes.js';
 export function createApp() {
   const app = express();
 
+  app.set('trust proxy', 1);
+
   const allowedOrigins = getAllowedOrigins();
   app.use(helmet());
   app.use(
@@ -37,27 +39,33 @@ export function createApp() {
   );
   app.use(express.json({ limit: '8mb' }));
   app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
-  app.use('/api', csrfProtection);
+  app.use(csrfProtection);
 
   app.get('/', sendHealthStatus);
   app.get('/api', sendHealthStatus);
-  app.use('/api/health', healthRouter);
-  app.use('/api/auth', authRouter);
-  app.use('/api/pharmacy', pharmacyRouter);
-  app.use('/api/medicines', medicinesRouter);
-  app.use('/api/suppliers', suppliersRouter);
-  app.use('/api/customers', customersRouter);
-  app.use('/api/inventory', inventoryRouter);
-  app.use('/api/purchases', purchasesRouter);
-  app.use('/api/sales', salesRouter);
-  app.use('/api/payments', paymentsRouter);
-  app.use('/api/cash', cashRouter);
-  app.use('/api/dashboard', dashboardRouter);
-  app.use('/api/reports', reportsRouter);
-  app.use('/api/audit', auditRouter);
-  app.use('/api/integrations', integrationsRouter);
-  app.use('/api/documents', documentsRouter);
-  app.use('/api/super-admin', superAdminRouter);
+
+  const apiRouter = express.Router();
+  apiRouter.use('/health', healthRouter);
+  apiRouter.use('/auth', authRouter);
+  apiRouter.use('/pharmacy', pharmacyRouter);
+  apiRouter.use('/medicines', medicinesRouter);
+  apiRouter.use('/suppliers', suppliersRouter);
+  apiRouter.use('/customers', customersRouter);
+  apiRouter.use('/inventory', inventoryRouter);
+  apiRouter.use('/purchases', purchasesRouter);
+  apiRouter.use('/sales', salesRouter);
+  apiRouter.use('/payments', paymentsRouter);
+  apiRouter.use('/cash', cashRouter);
+  apiRouter.use('/dashboard', dashboardRouter);
+  apiRouter.use('/reports', reportsRouter);
+  apiRouter.use('/audit', auditRouter);
+  apiRouter.use('/integrations', integrationsRouter);
+  apiRouter.use('/documents', documentsRouter);
+  apiRouter.use('/super-admin', superAdminRouter);
+
+  // Support both /api/* (proxy/path style) and /* (dedicated API subdomain without /api suffix)
+  app.use('/api', apiRouter);
+  app.use('/', apiRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Endpoint not found' });
