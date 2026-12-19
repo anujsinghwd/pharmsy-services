@@ -11,6 +11,7 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('12h'),
   CSRF_SECRET: z.string().min(16).optional(),
   INTEGRATION_ENCRYPTION_KEY: z.string().min(16).optional(),
+  PII_ENCRYPTION_KEY: z.string().min(16).optional(),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
 });
 

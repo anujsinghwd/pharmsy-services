@@ -1,5 +1,44 @@
 import { z } from 'zod';
 
+const AADHAAR_REGEX = /^[2-9]\d{11}$/;
+
+const optionalCreateAadhaar = z.preprocess(
+  (val) => {
+    if (typeof val === 'string') {
+      const cleaned = val.replace(/[\s-]+/g, '').trim();
+      return cleaned === '' ? undefined : cleaned;
+    }
+    return val;
+  },
+  z
+    .string()
+    .regex(
+      AADHAAR_REGEX,
+      'Aadhaar number must be a valid 12-digit number (cannot start with 0 or 1)',
+    )
+    .optional(),
+);
+
+const optionalUpdateAadhaar = z.preprocess(
+  (val) => {
+    if (val === undefined) return undefined;
+    if (val === null) return null;
+    if (typeof val === 'string') {
+      const cleaned = val.replace(/[\s-]+/g, '').trim();
+      return cleaned === '' ? null : cleaned;
+    }
+    return val;
+  },
+  z
+    .string()
+    .regex(
+      AADHAAR_REGEX,
+      'Aadhaar number must be a valid 12-digit number (cannot start with 0 or 1)',
+    )
+    .nullable()
+    .optional(),
+);
+
 const optionalCreateText = (max = 200) =>
   z.preprocess(
     (val) => {
@@ -35,6 +74,7 @@ export const customerSchema = z
       z.string().trim().email('Enter a valid email address').optional(),
     ),
     address: optionalCreateText(300),
+    aadhaarNumber: optionalCreateAadhaar,
     defaultDiscountPct: z.number().min(0).max(50).default(0),
     isCreditAllowed: z.boolean().default(false),
     creditLimit: z.number().nonnegative().default(0),
@@ -64,6 +104,7 @@ export const updateCustomerSchema = z.object({
     z.string().email('Enter a valid email address').nullable().optional(),
   ),
   address: optionalUpdateText(300),
+  aadhaarNumber: optionalUpdateAadhaar,
   defaultDiscountPct: z.number().min(0).max(50).optional(),
   isCreditAllowed: z.boolean().optional(),
   creditLimit: z.number().nonnegative().optional(),

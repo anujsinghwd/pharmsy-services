@@ -285,6 +285,9 @@ model Customer {
   openingBalance    Decimal  @default(0) @db.Decimal(12, 2)
   currentBalance    Decimal  @default(0) @db.Decimal(12, 2)
   isDefaultCash     Boolean  @default(false)
+  aadhaarEncrypted  String?
+  aadhaarLast4      String?  @db.VarChar(4)
+  aadhaarHash       String?  @db.VarChar(64)
   isActive          Boolean  @default(true)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -296,6 +299,7 @@ model Customer {
   @@index([pharmacyId, phone])
   @@index([pharmacyId, name])
   @@index([pharmacyId, isDefaultCash])
+  @@index([pharmacyId, aadhaarHash])
 }
 
 model PurchaseInvoice {

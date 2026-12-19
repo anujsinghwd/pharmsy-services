@@ -1,6 +1,12 @@
 import { InvoiceStatus, PaymentMode } from '@prisma/client';
 import { prisma } from '../../db/prisma.js';
 import {
+  encryptAadhaar,
+  hashAadhaarForTenant,
+  maskAadhaarLast4,
+  normalizeAadhaar,
+} from '../../lib/crypto.js';
+import {
   paginateArray,
   runPaginatedQuery,
   type PaginationParams,
@@ -21,28 +27,74 @@ export interface CustomerStatementEntry {
   notes?: string | null;
 }
 
+type SafeCustomerRow = Awaited<ReturnType<typeof customersRepository.findByIdInPharmacy>> & {};
+
+function toPublicCustomer<T extends { aadhaarLast4: string | null }>(row: T) {
+  return {
+    ...row,
+    hasAadhaar: Boolean(row.aadhaarLast4),
+    aadhaarMasked: maskAadhaarLast4(row.aadhaarLast4),
+  };
+}
+
+function toAuditCustomer(row: NonNullable<SafeCustomerRow>) {
+  return {
+    id: row.id,
+    name: row.name,
+    phone: row.phone,
+    email: row.email,
+    address: row.address,
+    defaultDiscountPct: row.defaultDiscountPct,
+    isCreditAllowed: row.isCreditAllowed,
+    creditLimit: row.creditLimit,
+    openingBalance: row.openingBalance,
+    currentBalance: row.currentBalance,
+    isDefaultCash: row.isDefaultCash,
+    isActive: row.isActive,
+    aadhaarMasked: maskAadhaarLast4(row.aadhaarLast4),
+  };
+}
+
 export const customersService = {
-  list(pharmacyId: string, query?: string, includeInactive?: boolean) {
-    return customersRepository.search(pharmacyId, { query, includeInactive });
+  async list(pharmacyId: string, query?: string, includeInactive?: boolean) {
+    const rows = await customersRepository.search(pharmacyId, { query, includeInactive });
+    return rows.map(toPublicCustomer);
   },
 
-  listPaginated(
+  async listPaginated(
     pharmacyId: string,
     options: { query?: string; includeInactive?: boolean },
     pagination: PaginationParams,
   ) {
-    return runPaginatedQuery(
+    const res = await runPaginatedQuery(
       () => customersRepository.countSearch(pharmacyId, options),
       (skip, take) => customersRepository.search(pharmacyId, { ...options, skip, take }),
       pagination,
     );
+    return {
+      ...res,
+      items: res.items.map(toPublicCustomer),
+    };
   },
 
-  create(pharmacyId: string, actorId: string, input: CustomerInput) {
+  async create(pharmacyId: string, actorId: string, input: CustomerInput) {
+    const { aadhaarNumber, ...fields } = input;
+    const aadhaarFields = aadhaarNumber
+      ? (() => {
+          const digits = normalizeAadhaar(aadhaarNumber);
+          return {
+            aadhaarEncrypted: encryptAadhaar(digits),
+            aadhaarLast4: digits.slice(-4),
+            aadhaarHash: hashAadhaarForTenant(pharmacyId, digits),
+          };
+        })()
+      : {};
+
     return prisma.$transaction(async (tx) => {
       const created = await customersRepository.create(
         {
-          ...input,
+          ...fields,
+          ...aadhaarFields,
           currentBalance: input.openingBalance,
           pharmacyId,
         },
@@ -55,11 +107,11 @@ export const customersService = {
           entityId: created.id,
           action: 'CREATE_CUSTOMER',
           performedById: actorId,
-          newValues: created,
+          newValues: toAuditCustomer(created),
         },
         tx,
       );
-      return created;
+      return toPublicCustomer(created);
     });
   },
 
@@ -99,11 +151,33 @@ export const customersService = {
         ? Number((input.openingBalance - Number(before.openingBalance)).toFixed(2))
         : 0;
 
+    const { aadhaarNumber, ...fields } = input;
+    let aadhaarPatch: {
+      aadhaarEncrypted?: string | null;
+      aadhaarLast4?: string | null;
+      aadhaarHash?: string | null;
+    } = {};
+
+    if (aadhaarNumber === null) {
+      aadhaarPatch = {
+        aadhaarEncrypted: null,
+        aadhaarLast4: null,
+        aadhaarHash: null,
+      };
+    } else if (typeof aadhaarNumber === 'string') {
+      const digits = normalizeAadhaar(aadhaarNumber);
+      aadhaarPatch = {
+        aadhaarEncrypted: encryptAadhaar(digits),
+        aadhaarLast4: digits.slice(-4),
+        aadhaarHash: hashAadhaarForTenant(pharmacyId, digits),
+      };
+    }
+
     return prisma.$transaction(async (tx) => {
       const updated = await customersRepository.update(
         customerId,
         pharmacyId,
-        { ...input, currentBalanceDelta },
+        { ...fields, ...aadhaarPatch, currentBalanceDelta },
         tx,
       );
       await auditRepository.create(
@@ -113,12 +187,12 @@ export const customersService = {
           entityId: customerId,
           action: 'UPDATE_CUSTOMER',
           performedById: actorId,
-          oldValues: before,
-          newValues: updated,
+          oldValues: toAuditCustomer(before),
+          newValues: toAuditCustomer(updated),
         },
         tx,
       );
-      return updated;
+      return toPublicCustomer(updated);
     });
   },
 
@@ -254,7 +328,7 @@ export const customersService = {
       const activePage = pagedStatement ?? pagedSales ?? pagedReceipts!;
 
       return {
-        customer,
+        customer: toPublicCustomer(customer),
         summary: {
           openingBalance: Number(customer.openingBalance),
           totalSales,
@@ -277,7 +351,7 @@ export const customersService = {
     }
 
     return {
-      customer,
+      customer: toPublicCustomer(customer),
       summary: {
         openingBalance: Number(customer.openingBalance),
         totalSales,

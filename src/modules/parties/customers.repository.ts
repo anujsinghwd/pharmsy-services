@@ -2,6 +2,25 @@ import type { Prisma } from '@prisma/client';
 import { prisma, type DbClient } from '../../db/prisma.js';
 import type { UpdateCustomerInput } from './customers.schema.js';
 
+export const customerSafeSelect = {
+  id: true,
+  pharmacyId: true,
+  name: true,
+  phone: true,
+  email: true,
+  address: true,
+  defaultDiscountPct: true,
+  isCreditAllowed: true,
+  creditLimit: true,
+  openingBalance: true,
+  currentBalance: true,
+  isDefaultCash: true,
+  aadhaarLast4: true,
+  isActive: true,
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.CustomerSelect;
+
 function buildCustomerWhere(
   pharmacyId: string,
   options: { query?: string; includeInactive?: boolean },
@@ -29,6 +48,7 @@ export const customersRepository = {
   ) {
     return db.customer.findMany({
       where: buildCustomerWhere(pharmacyId, options),
+      select: customerSafeSelect,
       orderBy: [{ isDefaultCash: 'desc' }, { name: 'asc' }],
       ...(options.skip !== undefined ? { skip: options.skip } : {}),
       ...(options.take !== undefined ? { take: options.take } : {}),
@@ -44,11 +64,17 @@ export const customersRepository = {
   },
 
   findByIdInPharmacy(id: string, pharmacyId: string, db: DbClient = prisma) {
-    return db.customer.findFirst({ where: { id, pharmacyId } });
+    return db.customer.findFirst({
+      where: { id, pharmacyId },
+      select: customerSafeSelect,
+    });
   },
 
   findDefaultCashCustomer(pharmacyId: string, db: DbClient = prisma) {
-    return db.customer.findFirst({ where: { pharmacyId, isDefaultCash: true } });
+    return db.customer.findFirst({
+      where: { pharmacyId, isDefaultCash: true },
+      select: customerSafeSelect,
+    });
   },
 
   create(
@@ -64,16 +90,24 @@ export const customersRepository = {
       openingBalance: number;
       currentBalance: number;
       isDefaultCash?: boolean;
+      aadhaarEncrypted?: string | null;
+      aadhaarLast4?: string | null;
+      aadhaarHash?: string | null;
     },
     db: DbClient = prisma,
   ) {
-    return db.customer.create({ data });
+    return db.customer.create({ data, select: customerSafeSelect });
   },
 
   update(
     id: string,
     pharmacyId: string,
-    data: UpdateCustomerInput & { currentBalanceDelta?: number },
+    data: Omit<UpdateCustomerInput, 'aadhaarNumber'> & {
+      currentBalanceDelta?: number;
+      aadhaarEncrypted?: string | null;
+      aadhaarLast4?: string | null;
+      aadhaarHash?: string | null;
+    },
     db: DbClient = prisma,
   ) {
     const { currentBalanceDelta, ...fields } = data;
@@ -85,6 +119,7 @@ export const customersRepository = {
           ? { currentBalance: { increment: currentBalanceDelta } }
           : {}),
       },
+      select: customerSafeSelect,
     });
   },
 
