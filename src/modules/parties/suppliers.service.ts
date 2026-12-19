@@ -72,6 +72,7 @@ export const suppliersService = {
     return prisma.$transaction(async (tx) => {
       const updated = await suppliersRepository.update(
         supplierId,
+        pharmacyId,
         { ...input, currentBalanceDelta },
         tx,
       );

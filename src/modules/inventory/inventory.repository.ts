@@ -114,7 +114,7 @@ export const inventoryRepository = {
       },
       include: {
         batches: {
-          where: { isActive: true },
+          where: { pharmacyId, isActive: true },
           orderBy: { expiryDate: 'asc' },
         },
       },
@@ -194,6 +194,7 @@ export const inventoryRepository = {
 
   updateBatch(
     id: string,
+    pharmacyId: string,
     data: {
       expiryDate?: Date;
       purchasePrice?: number;
@@ -204,7 +205,7 @@ export const inventoryRepository = {
     },
     db: DbClient = prisma,
   ) {
-    return db.medicineBatch.update({ where: { id }, data });
+    return db.medicineBatch.update({ where: { id, pharmacyId }, data });
   },
 
   createMovement(

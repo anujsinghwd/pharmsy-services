@@ -77,7 +77,7 @@ export const dashboardRepository = {
         where: { pharmacyId, isActive: true },
         include: {
           batches: {
-            where: { availableQtyBaseUnits: { gt: 0 }, expiryDate: { gt: now } },
+            where: { pharmacyId, availableQtyBaseUnits: { gt: 0 }, expiryDate: { gt: now } },
             select: { availableQtyBaseUnits: true },
           },
         },

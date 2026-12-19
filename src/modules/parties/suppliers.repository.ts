@@ -61,12 +61,13 @@ export const suppliersRepository = {
 
   update(
     id: string,
+    pharmacyId: string,
     data: UpdateSupplierInput & { currentBalanceDelta?: number },
     db: DbClient = prisma,
   ) {
     const { currentBalanceDelta, ...fields } = data;
     return db.supplier.update({
-      where: { id },
+      where: { id, pharmacyId },
       data: {
         ...fields,
         ...(currentBalanceDelta && currentBalanceDelta !== 0
@@ -76,9 +77,9 @@ export const suppliersRepository = {
     });
   },
 
-  adjustBalance(id: string, delta: number, db: DbClient = prisma) {
+  adjustBalance(id: string, pharmacyId: string, delta: number, db: DbClient = prisma) {
     return db.supplier.update({
-      where: { id },
+      where: { id, pharmacyId },
       data: { currentBalance: { increment: delta } },
     });
   },

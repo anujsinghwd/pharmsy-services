@@ -47,16 +47,21 @@ export const authRepository = {
     });
   },
 
-  updateLastLogin(userId: string, db: DbClient = prisma) {
+  updateLastLogin(userId: string, pharmacyId: string, db: DbClient = prisma) {
     return db.user.update({
-      where: { id: userId },
+      where: { id: userId, pharmacyId },
       data: { lastLoginAt: new Date() },
     });
   },
 
-  updatePasswordHash(userId: string, passwordHash: string, db: DbClient = prisma) {
+  updatePasswordHash(
+    userId: string,
+    pharmacyId: string,
+    passwordHash: string,
+    db: DbClient = prisma,
+  ) {
     return db.user.update({
-      where: { id: userId },
+      where: { id: userId, pharmacyId },
       data: { passwordHash },
     });
   },

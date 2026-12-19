@@ -345,7 +345,7 @@ export const documentsService = {
 
     try {
       const updated = await prisma.$transaction(async (tx) => {
-        const doc = await documentsRepository.update(id, updateData, tx);
+        const doc = await documentsRepository.update(id, pharmacyId, updateData, tx);
 
         await auditRepository.create(
           {
@@ -418,7 +418,7 @@ export const documentsService = {
     }
 
     await prisma.$transaction(async (tx) => {
-      await documentsRepository.delete(id, tx);
+      await documentsRepository.delete(id, pharmacyId, tx);
       await auditRepository.create(
         {
           pharmacyId,

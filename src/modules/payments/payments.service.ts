@@ -45,6 +45,7 @@ async function applySaleAllocations(
     const nextDue = Number(inv.balanceDue) - alloc.amount;
     await salesRepository.updateInvoicePayment(
       inv.id,
+      pharmacyId,
       Number(nextPaid.toFixed(2)),
       Number(nextDue.toFixed(2)),
       nextDue === 0 ? PaymentStatus.PAID : PaymentStatus.PARTIAL,
@@ -82,6 +83,7 @@ async function applyPurchaseAllocations(
     const remaining = Number(inv.totalAmount) - nextPaid;
     await purchasesRepository.updateInvoicePayment(
       inv.id,
+      pharmacyId,
       Number(nextPaid.toFixed(2)),
       remaining <= 0 ? PaymentStatus.PAID : PaymentStatus.PARTIAL,
       tx,
@@ -175,7 +177,7 @@ export const paymentsService = {
         if (!customer) throw new AppError(404, 'Customer not found');
 
         await applySaleAllocations(tx, pharmacyId, customer.id, input.allocations);
-        await customersRepository.adjustBalance(customer.id, -input.amount, tx);
+        await customersRepository.adjustBalance(customer.id, pharmacyId, -input.amount, tx);
 
         const created = await paymentsRepository.createPayment(
           {
@@ -226,7 +228,7 @@ export const paymentsService = {
       if (!supplier) throw new AppError(404, 'Supplier not found');
 
       await applyPurchaseAllocations(tx, pharmacyId, supplier.id, input.allocations);
-      await suppliersRepository.adjustBalance(supplier.id, -input.amount, tx);
+      await suppliersRepository.adjustBalance(supplier.id, pharmacyId, -input.amount, tx);
 
       const created = await paymentsRepository.createPayment(
         {
@@ -319,6 +321,7 @@ export const paymentsService = {
 
       const updated = await paymentsRepository.addAllocations(
         payment.id,
+        pharmacyId,
         nextAllocated,
         nextUnallocated,
         input.allocations.map((a) =>
@@ -369,6 +372,7 @@ export const paymentsService = {
 
       const updated = await paymentsRepository.updateMetadata(
         paymentId,
+        pharmacyId,
         {
           mode: input.mode,
           referenceNumber: input.referenceNumber,

@@ -174,6 +174,7 @@ export const purchasesRepository = {
 
   async replaceInvoiceWithItems(
     id: string,
+    pharmacyId: string,
     data: {
       supplierId: string;
       supplierInvoiceNumber: string;
@@ -188,9 +189,11 @@ export const purchasesRepository = {
     },
     db: DbClient = prisma,
   ) {
-    await db.purchaseItem.deleteMany({ where: { purchaseInvoiceId: id } });
+    await db.purchaseItem.deleteMany({
+      where: { purchaseInvoiceId: id, purchaseInvoice: { pharmacyId } },
+    });
     return db.purchaseInvoice.update({
-      where: { id },
+      where: { id, pharmacyId },
       data: {
         supplierId: data.supplierId,
         supplierInvoiceNumber: data.supplierInvoiceNumber,
@@ -209,12 +212,13 @@ export const purchasesRepository = {
 
   updateInvoicePayment(
     id: string,
+    pharmacyId: string,
     paidAmount: number,
     paymentStatus: PaymentStatus,
     db: DbClient = prisma,
   ) {
     return db.purchaseInvoice.update({
-      where: { id },
+      where: { id, pharmacyId },
       data: { paidAmount, paymentStatus },
     });
   },

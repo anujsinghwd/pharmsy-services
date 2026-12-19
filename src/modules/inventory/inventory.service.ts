@@ -303,6 +303,7 @@ export const inventoryService = {
 
       const nextBatch = await inventoryRepository.updateBatch(
         fullBatch.id,
+        pharmacyId,
         { availableQtyBaseUnits: newBalance },
         tx,
       );

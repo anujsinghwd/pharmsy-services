@@ -167,19 +167,21 @@ export const salesRepository = {
 
   updateInvoicePayment(
     id: string,
+    pharmacyId: string,
     paidAmount: number,
     balanceDue: number,
     paymentStatus: PaymentStatus,
     db: DbClient = prisma,
   ) {
     return db.saleInvoice.update({
-      where: { id },
+      where: { id, pharmacyId },
       data: { paidAmount, balanceDue, paymentStatus },
     });
   },
 
   async replaceInvoiceWithItems(
     id: string,
+    pharmacyId: string,
     data: {
       customerId: string;
       subtotal: number;
@@ -204,9 +206,11 @@ export const salesRepository = {
     },
     db: DbClient = prisma,
   ) {
-    await db.saleItem.deleteMany({ where: { saleInvoiceId: id } });
+    await db.saleItem.deleteMany({
+      where: { saleInvoiceId: id, saleInvoice: { pharmacyId } },
+    });
     return db.saleInvoice.update({
-      where: { id },
+      where: { id, pharmacyId },
       data: {
         customerId: data.customerId,
         subtotal: data.subtotal,
@@ -224,12 +228,13 @@ export const salesRepository = {
 
   markCancelled(
     id: string,
+    pharmacyId: string,
     status: InvoiceStatus,
     cancellationReason: string,
     db: DbClient = prisma,
   ) {
     return db.saleInvoice.update({
-      where: { id },
+      where: { id, pharmacyId },
       data: { status, cancellationReason, cancelledAt: new Date() },
     });
   },

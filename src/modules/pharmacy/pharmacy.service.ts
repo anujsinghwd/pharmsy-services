@@ -216,7 +216,7 @@ export const pharmacyService = {
     const { reason, ...userPatch } = input;
 
     return prisma.$transaction(async (tx) => {
-      const user = await pharmacyRepository.updateUser(targetId, userPatch, tx);
+      const user = await pharmacyRepository.updateUser(targetId, pharmacyId, userPatch, tx);
       await auditRepository.create(
         {
           pharmacyId,

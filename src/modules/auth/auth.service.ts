@@ -54,7 +54,7 @@ async function loginPharmacyUser(username: string, password: string) {
   }
 
   await prisma.$transaction(async (tx) => {
-    await authRepository.updateLastLogin(user.id, tx);
+    await authRepository.updateLastLogin(user.id, user.pharmacyId, tx);
     await auditRepository.create(
       {
         pharmacyId: user.pharmacyId,
@@ -300,8 +300,8 @@ export const authService = {
     }
 
     const user = await authRepository.findUserAuthState(userId);
-    if (!user || !user.isActive) {
-      throw new AppError(401, 'Account not found or inactive');
+    if (!user || !user.isActive || !user.pharmacy.isActive) {
+      throw new AppError(401, 'Account or pharmacy tenant not found or inactive');
     }
 
     const matches = await bcrypt.compare(input.currentPassword, user.passwordHash);
@@ -312,7 +312,7 @@ export const authService = {
     const nextHash = await bcrypt.hash(input.newPassword, 10);
 
     await prisma.$transaction(async (tx) => {
-      await authRepository.updatePasswordHash(userId, nextHash, tx);
+      await authRepository.updatePasswordHash(userId, user.pharmacyId, nextHash, tx);
       await auditRepository.create(
         {
           pharmacyId: user.pharmacyId,

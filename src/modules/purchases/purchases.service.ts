@@ -64,6 +64,7 @@ async function applyPurchaseItems(
     const batch = existingBatch
       ? await inventoryRepository.updateBatch(
           existingBatch.id,
+          pharmacyId,
           {
             expiryDate: new Date(item.expiryDate),
             purchasePrice: item.purchasePrice,
@@ -253,7 +254,12 @@ export const purchasesService = {
         tx,
       );
 
-      await suppliersRepository.adjustBalance(input.supplierId, totals.totalAmount, tx);
+      await suppliersRepository.adjustBalance(
+        input.supplierId,
+        pharmacyId,
+        totals.totalAmount,
+        tx,
+      );
       await auditRepository.create(
         {
           pharmacyId,
@@ -320,6 +326,7 @@ export const purchasesService = {
 
         const updatedBatch = await inventoryRepository.updateBatch(
           batch.id,
+          pharmacyId,
           { availableQtyBaseUnits: { decrement: oldTotalAdded } },
           tx,
         );
@@ -344,6 +351,7 @@ export const purchasesService = {
       // 2. Reverse prior supplier balance impact
       await suppliersRepository.adjustBalance(
         before.supplierId,
+        pharmacyId,
         -Number(before.totalAmount),
         tx,
       );
@@ -368,6 +376,7 @@ export const purchasesService = {
 
       const updated = await purchasesRepository.replaceInvoiceWithItems(
         purchaseId,
+        pharmacyId,
         {
           supplierId: input.supplierId,
           supplierInvoiceNumber: input.supplierInvoiceNumber,
@@ -383,7 +392,12 @@ export const purchasesService = {
         tx,
       );
 
-      await suppliersRepository.adjustBalance(input.supplierId, totals.totalAmount, tx);
+      await suppliersRepository.adjustBalance(
+        input.supplierId,
+        pharmacyId,
+        totals.totalAmount,
+        tx,
+      );
 
       await auditRepository.create(
         {
@@ -528,6 +542,7 @@ export const purchasesService = {
 
         const updatedBatch = await inventoryRepository.updateBatch(
           fullBatch.id,
+          pharmacyId,
           { availableQtyBaseUnits: { decrement: qtyBaseUnits } },
           tx,
         );
@@ -580,6 +595,7 @@ export const purchasesService = {
 
       await suppliersRepository.adjustBalance(
         input.supplierId,
+        pharmacyId,
         -Number(pr.totalAmount),
         tx,
       );

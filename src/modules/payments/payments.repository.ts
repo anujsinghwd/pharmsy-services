@@ -185,6 +185,7 @@ export const paymentsRepository = {
 
   addAllocations(
     paymentId: string,
+    pharmacyId: string,
     allocatedAmount: number,
     unallocatedAmount: number,
     allocations: Array<{
@@ -195,7 +196,7 @@ export const paymentsRepository = {
     db: DbClient = prisma,
   ) {
     return db.payment.update({
-      where: { id: paymentId },
+      where: { id: paymentId, pharmacyId },
       data: {
         allocatedAmount,
         unallocatedAmount,
@@ -207,6 +208,7 @@ export const paymentsRepository = {
 
   updateMetadata(
     paymentId: string,
+    pharmacyId: string,
     data: {
       mode?: PaymentMode;
       referenceNumber?: string | null;
@@ -215,7 +217,7 @@ export const paymentsRepository = {
     db: DbClient = prisma,
   ) {
     return db.payment.update({
-      where: { id: paymentId },
+      where: { id: paymentId, pharmacyId },
       data,
       include: paymentInclude,
     });

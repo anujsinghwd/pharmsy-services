@@ -107,19 +107,20 @@ export const documentsRepository = {
 
   update(
     id: string,
+    pharmacyId: string,
     data: Prisma.BusinessDocumentUpdateInput,
     db: DbClient = prisma,
   ) {
     return db.businessDocument.update({
-      where: { id },
+      where: { id, pharmacyId },
       data,
       select: documentSelect,
     });
   },
 
-  delete(id: string, db: DbClient = prisma) {
+  delete(id: string, pharmacyId: string, db: DbClient = prisma) {
     return db.businessDocument.delete({
-      where: { id },
+      where: { id, pharmacyId },
       select: { id: true, title: true, category: true, cloudinaryPublicId: true, cloudinaryResourceType: true },
     });
   },

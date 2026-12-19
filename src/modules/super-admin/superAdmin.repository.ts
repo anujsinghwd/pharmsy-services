@@ -129,11 +129,12 @@ export const superAdminRepository = {
 
   updateOwnerUser(
     userId: string,
+    pharmacyId: string,
     data: Prisma.UserUpdateInput,
     db: DbClient = prisma,
   ) {
     return db.user.update({
-      where: { id: userId },
+      where: { id: userId, pharmacyId, role: UserRole.OWNER },
       data,
       select: {
         id: true,

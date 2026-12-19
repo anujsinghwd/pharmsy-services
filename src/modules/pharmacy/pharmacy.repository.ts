@@ -104,16 +104,14 @@ export const pharmacyRepository = {
     });
   },
 
-  updateUserLastLogin(id: string, db: DbClient = prisma) {
+  updateUser(
+    id: string,
+    pharmacyId: string,
+    data: Omit<UpdateUserInput, 'reason'>,
+    db: DbClient = prisma,
+  ) {
     return db.user.update({
-      where: { id },
-      data: { lastLoginAt: new Date() },
-    });
-  },
-
-  updateUser(id: string, data: Omit<UpdateUserInput, 'reason'>, db: DbClient = prisma) {
-    return db.user.update({
-      where: { id },
+      where: { id, pharmacyId },
       data,
       select: userPublicSelect,
     });

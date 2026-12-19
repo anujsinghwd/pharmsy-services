@@ -136,7 +136,7 @@ export const medicinesService = {
         : 'UPDATE_MEDICINE';
 
     return prisma.$transaction(async (tx) => {
-      const med = await medicinesRepository.update(id, input, tx);
+      const med = await medicinesRepository.update(id, pharmacyId, input, tx);
       await auditRepository.create(
         {
           pharmacyId,

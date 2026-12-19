@@ -35,7 +35,7 @@ export const medicinesRepository = {
       where: buildSearchWhere(pharmacyId, options),
       include: {
         batches: {
-          where: { availableQtyBaseUnits: { gt: 0 }, isActive: true },
+          where: { pharmacyId, availableQtyBaseUnits: { gt: 0 }, isActive: true },
           orderBy: { expiryDate: 'asc' },
         },
       },
@@ -62,6 +62,7 @@ export const medicinesRepository = {
       where: { id, pharmacyId },
       include: {
         batches: {
+          where: { pharmacyId },
           orderBy: { expiryDate: 'asc' },
         },
       },
@@ -107,9 +108,9 @@ export const medicinesRepository = {
     });
   },
 
-  update(id: string, data: UpdateMedicineInput, db: DbClient = prisma) {
+  update(id: string, pharmacyId: string, data: UpdateMedicineInput, db: DbClient = prisma) {
     return db.medicine.update({
-      where: { id },
+      where: { id, pharmacyId },
       data,
     });
   },

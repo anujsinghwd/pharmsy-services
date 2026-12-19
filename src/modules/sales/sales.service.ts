@@ -124,6 +124,7 @@ async function applySaleItems(
     const newBalance = batch.availableQtyBaseUnits - baseUnitsSold;
     await inventoryRepository.updateBatch(
       batch.id,
+      pharmacyId,
       { availableQtyBaseUnits: newBalance },
       tx,
     );
@@ -361,7 +362,7 @@ export const salesService = {
       }
 
       if (balanceDue > 0) {
-        await customersRepository.adjustBalance(customer.id, balanceDue, tx);
+        await customersRepository.adjustBalance(customer.id, pharmacyId, balanceDue, tx);
       }
 
       await auditRepository.create(
@@ -465,6 +466,7 @@ export const salesService = {
         const isSellable = effectiveDisposition === ReturnDisposition.RESELLABLE;
         const updatedBatch = await inventoryRepository.updateBatch(
           batch.id,
+          pharmacyId,
           isSellable
             ? { availableQtyBaseUnits: { increment: item.qtyBaseUnits } }
             : { nonSellableQtyBaseUnits: { increment: item.qtyBaseUnits } },
@@ -522,6 +524,7 @@ export const salesService = {
         );
         await salesRepository.updateInvoicePayment(
           originalSale.id,
+          pharmacyId,
           Number(originalSale.paidAmount),
           nextBalanceDue,
           nextBalanceDue === 0
@@ -533,12 +536,14 @@ export const salesService = {
         );
         await customersRepository.adjustBalance(
           originalSale.customerId,
+          pharmacyId,
           -creditAdjustment,
           tx,
         );
       } else if (input.refundMode === PaymentMode.CREDIT_NOTE) {
         await customersRepository.adjustBalance(
           originalSale.customerId,
+          pharmacyId,
           -returnAmount,
           tx,
         );
@@ -577,6 +582,7 @@ export const salesService = {
       for (const item of sale.items) {
         const batch = await inventoryRepository.updateBatch(
           item.batchId,
+          pharmacyId,
           { availableQtyBaseUnits: { increment: item.baseUnitsSold } },
           tx,
         );
@@ -600,6 +606,7 @@ export const salesService = {
       if (Number(sale.balanceDue) > 0) {
         await customersRepository.adjustBalance(
           sale.customerId,
+          pharmacyId,
           -Number(sale.balanceDue),
           tx,
         );
@@ -607,6 +614,7 @@ export const salesService = {
 
       const updated = await salesRepository.markCancelled(
         sale.id,
+        pharmacyId,
         InvoiceStatus.CANCELLED,
         input.reason,
         tx,
@@ -688,6 +696,7 @@ export const salesService = {
       for (const oldItem of before.items) {
         const batch = await inventoryRepository.updateBatch(
           oldItem.batchId,
+          pharmacyId,
           { availableQtyBaseUnits: { increment: oldItem.baseUnitsSold } },
           tx,
         );
@@ -712,6 +721,7 @@ export const salesService = {
       if (Number(before.balanceDue) > 0) {
         await customersRepository.adjustBalance(
           before.customerId,
+          pharmacyId,
           -Number(before.balanceDue),
           tx,
         );
@@ -761,7 +771,7 @@ export const salesService = {
             `Credit limit exceeded (limit ₹${customer.creditLimit})`,
           );
         }
-        await customersRepository.adjustBalance(customer.id, balanceDue, tx);
+        await customersRepository.adjustBalance(customer.id, pharmacyId, balanceDue, tx);
       }
 
       const paymentStatus =
@@ -773,6 +783,7 @@ export const salesService = {
 
       const updated = await salesRepository.replaceInvoiceWithItems(
         saleId,
+        pharmacyId,
         {
           customerId: customer.id,
           subtotal: totals.subtotal,

@@ -260,7 +260,12 @@ export const superAdminService = {
 
     const { reason, ...fields } = input;
     return prisma.$transaction(async (tx) => {
-      const updated = await superAdminRepository.updateOwnerUser(userId, fields, tx);
+      const updated = await superAdminRepository.updateOwnerUser(
+        userId,
+        pharmacyId,
+        fields,
+        tx,
+      );
 
       const action =
         input.isActive !== undefined && input.isActive !== before.isActive
