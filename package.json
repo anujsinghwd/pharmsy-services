@@ -13,9 +13,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:seed:multitenant": "tsx prisma/seed-multitenant.ts",
-    "db:seed:superadmin": "tsx prisma/seed-superadmin.ts",
     "db:generate:e2e": "tsx prisma/generate-e2e-data.ts",
     "db:seed:medicines": "tsx prisma/seed-medicines.ts",
+    "db:ingest:pharmacy": "tsx prisma/ingest-pharmacy-data.ts",
     "verify:multitenant": "tsx prisma/verify-multitenant.ts",
     "verify:acceptance": "tsx prisma/verify-acceptance.ts"
   },
