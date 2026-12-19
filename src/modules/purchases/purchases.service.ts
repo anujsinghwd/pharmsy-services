@@ -1,5 +1,6 @@
 import { MovementType, PaymentStatus } from '@prisma/client';
 import { prisma, type DbClient } from '../../db/prisma.js';
+import { generateReturnNumber } from '../../lib/documentNumber.js';
 import { runPaginatedQuery, type PaginationParams } from '../../lib/pagination.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { auditRepository } from '../audit/audit.repository.js';
@@ -584,7 +585,10 @@ export const purchasesService = {
           pharmacyId,
           supplierId: input.supplierId,
           purchaseInvoiceId: input.purchaseInvoiceId,
-          returnNumber: `PR-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+          returnNumber: generateReturnNumber({
+            type: 'PR',
+            pharmacyId,
+          }),
           reason: input.reason,
           totalAmount: Number(totalAmount.toFixed(2)),
           createdById: actorId,

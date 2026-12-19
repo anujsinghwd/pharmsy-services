@@ -9,6 +9,10 @@ import {
   UserRole,
 } from '@prisma/client';
 import { prisma } from '../../db/prisma.js';
+import {
+  generateInvoiceNumber,
+  generateReturnNumber,
+} from '../../lib/documentNumber.js';
 import { runPaginatedQuery, type PaginationParams } from '../../lib/pagination.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { auditRepository } from '../audit/audit.repository.js';
@@ -278,7 +282,12 @@ export const salesService = {
         defaultCustomerDiscount,
       );
 
-      const invoiceNumber = `${pharmacy.invoicePrefix}-${String(pharmacy.nextInvoiceNumber).padStart(5, '0')}`;
+      const invoiceNumber = generateInvoiceNumber({
+        pharmacyId,
+        invoicePrefix: pharmacy.invoicePrefix,
+        sequence: pharmacy.nextInvoiceNumber,
+        date: now,
+      });
       await pharmacyRepository.incrementNextInvoiceNumber(pharmacyId, tx);
 
       const totals = await applySaleItems(
@@ -506,7 +515,11 @@ export const salesService = {
           pharmacyId,
           saleInvoiceId: originalSale.id,
           customerId: originalSale.customerId,
-          returnNumber: `SR-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+          returnNumber: generateReturnNumber({
+            type: 'SR',
+            pharmacyId,
+            date: now,
+          }),
           reason: input.reason,
           refundMode: input.refundMode,
           totalAmount: Number(totalAmount.toFixed(2)),

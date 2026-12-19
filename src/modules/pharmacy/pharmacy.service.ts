@@ -1,6 +1,10 @@
 import bcrypt from 'bcryptjs';
 import { SubscriptionPlan, SubscriptionStatus, UserRole } from '@prisma/client';
 import { prisma } from '../../db/prisma.js';
+import {
+  generateInvoiceNumber,
+  getPharmacyCode,
+} from '../../lib/documentNumber.js';
 import { runPaginatedQuery, type PaginationParams } from '../../lib/pagination.js';
 import { addOneMonth } from '../../lib/subscription.js';
 import { AppError } from '../../middleware/errorHandler.js';
@@ -100,7 +104,16 @@ export const pharmacyService = {
   async getProfile(pharmacyId: string) {
     const pharmacy = await pharmacyRepository.findPharmacyById(pharmacyId);
     if (!pharmacy) throw new AppError(404, 'Pharmacy not found');
-    return pharmacy;
+    const pharmacyCode = getPharmacyCode(pharmacy.id);
+    return {
+      ...pharmacy,
+      pharmacyCode,
+      invoiceNumberSample: generateInvoiceNumber({
+        pharmacyId: pharmacy.id,
+        invoicePrefix: pharmacy.invoicePrefix,
+        sequence: pharmacy.nextInvoiceNumber,
+      }),
+    };
   },
 
   async updateProfile(pharmacyId: string, actorId: string, input: UpdateProfileInput) {
