@@ -15,6 +15,7 @@ enum UserRole {
 }
 
 enum MovementType {
+  OPENING_STOCK
   PURCHASE
   PURCHASE_FREE
   SALE

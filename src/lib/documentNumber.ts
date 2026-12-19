@@ -86,3 +86,34 @@ export function generateReturnNumber(params: {
   }
   return `${params.type}-${pharmacyCode}-${dateStamp}-${suffix}`;
 }
+
+/**
+ * Common multi-tenant opening stock reference number:
+ *   OPN-<PHARMACY_CODE>-<YYYYMMDD>-<RANDOM4>
+ */
+export function generateOpeningStockReference(params: {
+  pharmacyId: string;
+  date?: Date;
+}): string {
+  const pharmacyCode = getPharmacyCode(params.pharmacyId);
+  const dateStamp = formatInvoiceDateStamp(params.date);
+  const bytes = crypto.randomBytes(4);
+  let suffix = '';
+  for (let i = 0; i < 4; i += 1) {
+    suffix += CODE_ALPHABET[bytes[i]! % CODE_ALPHABET.length];
+  }
+  return `OPN-${pharmacyCode}-${dateStamp}-${suffix}`;
+}
+
+/**
+ * Generates a readable batch number when onboarding legacy stock that lacks a batch label.
+ */
+export function generateOpeningBatchNumber(date: Date = new Date()): string {
+  const dateStamp = formatInvoiceDateStamp(date);
+  const bytes = crypto.randomBytes(3);
+  let suffix = '';
+  for (let i = 0; i < 3; i += 1) {
+    suffix += CODE_ALPHABET[bytes[i]! % CODE_ALPHABET.length];
+  }
+  return `OPN-${dateStamp}-${suffix}`;
+}

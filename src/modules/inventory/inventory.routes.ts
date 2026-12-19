@@ -3,7 +3,11 @@ import { UserRole } from '@prisma/client';
 import { authenticate, requireRoles } from '../../middleware/auth.js';
 import { validateBody } from '../../middleware/validate.js';
 import { parsePaginationQuery } from '../../lib/pagination.js';
-import { adjustmentSchema } from './inventory.schema.js';
+import {
+  adjustmentSchema,
+  openingStockImportSchema,
+  openingStockSchema,
+} from './inventory.schema.js';
 import { inventoryService } from './inventory.service.js';
 
 export const inventoryRouter = Router();
@@ -92,5 +96,33 @@ inventoryRouter.post(
       req.body,
     );
     res.json(updated);
+  },
+);
+
+inventoryRouter.post(
+  '/opening-stock',
+  requireRoles(UserRole.OWNER, UserRole.PHARMACIST, UserRole.STOCK_MANAGER),
+  validateBody(openingStockSchema),
+  async (req, res) => {
+    const result = await inventoryService.addOpeningStock(
+      req.user!.pharmacyId,
+      req.user!.userId,
+      req.body,
+    );
+    res.status(201).json(result);
+  },
+);
+
+inventoryRouter.post(
+  '/opening-stock/import',
+  requireRoles(UserRole.OWNER, UserRole.PHARMACIST, UserRole.STOCK_MANAGER),
+  validateBody(openingStockImportSchema),
+  async (req, res) => {
+    const result = await inventoryService.importOpeningStock(
+      req.user!.pharmacyId,
+      req.user!.userId,
+      req.body,
+    );
+    res.status(req.body.dryRun ? 200 : 201).json(result);
   },
 );
