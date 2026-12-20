@@ -21,6 +21,13 @@ export interface SupplierStatementEntry {
 }
 
 export const suppliersService = {
+  listOptions(
+    pharmacyId: string,
+    options: { query?: string; minimal?: boolean; limit?: number } = {},
+  ) {
+    return suppliersRepository.findOptions(pharmacyId, options);
+  },
+
   list(pharmacyId: string, query?: string, includeInactive?: boolean) {
     return suppliersRepository.search(pharmacyId, { query, includeInactive });
   },
@@ -97,11 +104,28 @@ export const suppliersService = {
     supplierId: string,
     options?: { tab?: 'statement' | 'purchases' | 'payments'; pagination?: PaginationParams },
   ) {
-    const supplier = await suppliersRepository.findByIdInPharmacy(supplierId, pharmacyId);
+    const supplier = await suppliersRepository.findLedgerHeader(supplierId, pharmacyId);
     if (!supplier) throw new AppError(404, 'Supplier not found');
 
     const { purchases, returns, payments } =
       await suppliersRepository.findLedgerTransactions(supplierId, pharmacyId);
+
+    const supplierSummary = {
+      id: supplier.id,
+      name: supplier.name,
+      phone: supplier.phone,
+      gstin: supplier.gstin,
+      isActive: supplier.isActive,
+    };
+
+    const purchaseRows = purchases.map((p) => ({
+      id: p.id,
+      supplierInvoiceNumber: p.supplierInvoiceNumber,
+      invoiceDate: p.invoiceDate,
+      totalAmount: p.totalAmount,
+      paidAmount: p.paidAmount,
+      paymentStatus: p.paymentStatus,
+    }));
 
     // Build chronological running-balance supplier ledger statement
     const events: Array<{
@@ -190,13 +214,13 @@ export const suppliersService = {
       const pagedStatement =
         tab === 'statement' ? paginateArray(statement, options.pagination) : null;
       const pagedPurchases =
-        tab === 'purchases' ? paginateArray(purchases, options.pagination) : null;
+        tab === 'purchases' ? paginateArray(purchaseRows, options.pagination) : null;
       const pagedPayments =
         tab === 'payments' ? paginateArray(payments, options.pagination) : null;
       const activePage = pagedStatement ?? pagedPurchases ?? pagedPayments!;
 
       return {
-        supplier,
+        supplier: supplierSummary,
         summary: {
           openingBalance: Number(supplier.openingBalance),
           totalPurchases,
@@ -207,7 +231,6 @@ export const suppliersService = {
         tabCounts,
         statement: pagedStatement ? pagedStatement.items : [],
         purchases: pagedPurchases ? pagedPurchases.items : [],
-        returns,
         payments: pagedPayments ? pagedPayments.items : [],
         pagination: {
           total: activePage.total,
@@ -219,7 +242,7 @@ export const suppliersService = {
     }
 
     return {
-      supplier,
+      supplier: supplierSummary,
       summary: {
         openingBalance: Number(supplier.openingBalance),
         totalPurchases,
@@ -229,8 +252,7 @@ export const suppliersService = {
       },
       tabCounts,
       statement,
-      purchases,
-      returns,
+      purchases: purchaseRows,
       payments,
     };
   },

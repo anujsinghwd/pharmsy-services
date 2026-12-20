@@ -2,6 +2,40 @@ import type { Prisma } from '@prisma/client';
 import { prisma, type DbClient } from '../../db/prisma.js';
 import type { MedicineInput, UpdateMedicineInput } from './medicines.schema.js';
 
+const medicineBatchSelect = {
+  id: true,
+  batchNumber: true,
+  expiryDate: true,
+  mrp: true,
+  sellingPrice: true,
+  availableQtyBaseUnits: true,
+} satisfies Prisma.MedicineBatchSelect;
+
+const medicineListSelect = {
+  id: true,
+  code: true,
+  name: true,
+  brandName: true,
+  genericSalt: true,
+  strength: true,
+  manufacturer: true,
+  category: true,
+  dosageForm: true,
+  packing: true,
+  baseUnit: true,
+  sellingUnit: true,
+  conversionFactor: true,
+  hsn: true,
+  gstRate: true,
+  mrp: true,
+  defaultPurchasePrice: true,
+  defaultSellingPrice: true,
+  barcode: true,
+  scheduleClass: true,
+  minStockLevel: true,
+  isActive: true,
+} satisfies Prisma.MedicineSelect;
+
 function buildSearchWhere(
   pharmacyId: string,
   options: { query?: string; includeInactive?: boolean },
@@ -33,9 +67,11 @@ export const medicinesRepository = {
   ) {
     return db.medicine.findMany({
       where: buildSearchWhere(pharmacyId, options),
-      include: {
+      select: {
+        ...medicineListSelect,
         batches: {
           where: { pharmacyId, availableQtyBaseUnits: { gt: 0 }, isActive: true },
+          select: medicineBatchSelect,
           orderBy: { expiryDate: 'asc' },
         },
       },
@@ -60,9 +96,11 @@ export const medicinesRepository = {
   findDetailInPharmacy(id: string, pharmacyId: string, db: DbClient = prisma) {
     return db.medicine.findFirst({
       where: { id, pharmacyId },
-      include: {
+      select: {
+        ...medicineListSelect,
         batches: {
           where: { pharmacyId },
+          select: medicineBatchSelect,
           orderBy: { expiryDate: 'asc' },
         },
       },

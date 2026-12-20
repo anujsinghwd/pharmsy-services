@@ -2,6 +2,71 @@ import type { Prisma } from '@prisma/client';
 import { prisma, type DbClient } from '../../db/prisma.js';
 import type { SupplierInput, UpdateSupplierInput } from './suppliers.schema.js';
 
+export const supplierMinimalSelect = {
+  id: true,
+  name: true,
+} satisfies Prisma.SupplierSelect;
+
+export const supplierOptionSelect = {
+  id: true,
+  name: true,
+  contactPerson: true,
+  phone: true,
+  gstin: true,
+  currentBalance: true,
+} satisfies Prisma.SupplierSelect;
+
+export const supplierListSelect = {
+  id: true,
+  name: true,
+  contactPerson: true,
+  phone: true,
+  email: true,
+  gstin: true,
+  address: true,
+  openingBalance: true,
+  currentBalance: true,
+  isActive: true,
+} satisfies Prisma.SupplierSelect;
+
+const supplierLedgerHeaderSelect = {
+  id: true,
+  name: true,
+  phone: true,
+  gstin: true,
+  isActive: true,
+  openingBalance: true,
+  currentBalance: true,
+  createdAt: true,
+} satisfies Prisma.SupplierSelect;
+
+const supplierLedgerPurchaseSelect = {
+  id: true,
+  supplierInvoiceNumber: true,
+  invoiceDate: true,
+  totalAmount: true,
+  paidAmount: true,
+  paymentStatus: true,
+  notes: true,
+} satisfies Prisma.PurchaseInvoiceSelect;
+
+const supplierLedgerReturnSelect = {
+  id: true,
+  returnNumber: true,
+  returnDate: true,
+  reason: true,
+  totalAmount: true,
+} satisfies Prisma.PurchaseReturnSelect;
+
+const supplierLedgerPaymentSelect = {
+  id: true,
+  paymentDate: true,
+  mode: true,
+  amount: true,
+  referenceNumber: true,
+  notes: true,
+} satisfies Prisma.PaymentSelect;
+
 function buildSupplierWhere(
   pharmacyId: string,
   options: { query?: string; includeInactive?: boolean },
@@ -31,9 +96,36 @@ export const suppliersRepository = {
   ) {
     return db.supplier.findMany({
       where: buildSupplierWhere(pharmacyId, options),
+      select: supplierListSelect,
       orderBy: { name: 'asc' },
       ...(options.skip !== undefined ? { skip: options.skip } : {}),
       ...(options.take !== undefined ? { take: options.take } : {}),
+    });
+  },
+
+  findOptions(
+    pharmacyId: string,
+    options: { query?: string; minimal?: boolean; limit?: number } = {},
+    db: DbClient = prisma,
+  ) {
+    const where = buildSupplierWhere(pharmacyId, {
+      query: options.query,
+      includeInactive: false,
+    });
+    const take = options.limit ? Math.max(1, Math.min(options.limit, 100)) : undefined;
+    if (options.minimal) {
+      return db.supplier.findMany({
+        where,
+        select: supplierMinimalSelect,
+        orderBy: { name: 'asc' },
+        ...(take ? { take } : {}),
+      });
+    }
+    return db.supplier.findMany({
+      where,
+      select: supplierOptionSelect,
+      orderBy: { name: 'asc' },
+      ...(take ? { take } : {}),
     });
   },
 
@@ -47,6 +139,13 @@ export const suppliersRepository = {
 
   findByIdInPharmacy(id: string, pharmacyId: string, db: DbClient = prisma) {
     return db.supplier.findFirst({ where: { id, pharmacyId } });
+  },
+
+  findLedgerHeader(id: string, pharmacyId: string, db: DbClient = prisma) {
+    return db.supplier.findFirst({
+      where: { id, pharmacyId },
+      select: supplierLedgerHeaderSelect,
+    });
   },
 
   create(pharmacyId: string, data: SupplierInput, db: DbClient = prisma) {
@@ -92,14 +191,17 @@ export const suppliersRepository = {
     const [purchases, returns, payments] = await Promise.all([
       db.purchaseInvoice.findMany({
         where: { supplierId, pharmacyId },
+        select: supplierLedgerPurchaseSelect,
         orderBy: { invoiceDate: 'desc' },
       }),
       db.purchaseReturn.findMany({
         where: { supplierId, pharmacyId },
+        select: supplierLedgerReturnSelect,
         orderBy: { returnDate: 'desc' },
       }),
       db.payment.findMany({
         where: { supplierId, pharmacyId, direction: 'SUPPLIER_PAYMENT' },
+        select: supplierLedgerPaymentSelect,
         orderBy: { paymentDate: 'desc' },
       }),
     ]);

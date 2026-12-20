@@ -9,6 +9,23 @@ import { suppliersService } from './suppliers.service.js';
 export const suppliersRouter = Router();
 suppliersRouter.use(authenticate);
 
+suppliersRouter.get('/options', async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+  const minimal = req.query.minimal === 'true';
+  const rawLimit =
+    typeof req.query.limit === 'string' ? Number(req.query.limit) : undefined;
+  const limit =
+    rawLimit !== undefined && Number.isFinite(rawLimit)
+      ? Math.max(1, Math.min(Math.trunc(rawLimit), 100))
+      : undefined;
+  const suppliers = await suppliersService.listOptions(req.user!.pharmacyId, {
+    query: q,
+    minimal,
+    limit,
+  });
+  res.json(suppliers);
+});
+
 suppliersRouter.get('/', async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q : undefined;
   const includeInactive = req.query.includeInactive === 'true';

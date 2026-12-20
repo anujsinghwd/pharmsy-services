@@ -56,6 +56,10 @@ function toAuditCustomer(row: NonNullable<SafeCustomerRow>) {
 }
 
 export const customersService = {
+  listForPos(pharmacyId: string, query?: string, limit = 10) {
+    return customersRepository.searchForPos(pharmacyId, { query, limit });
+  },
+
   async list(pharmacyId: string, query?: string, includeInactive?: boolean) {
     const rows = await customersRepository.search(pharmacyId, { query, includeInactive });
     return rows.map(toPublicCustomer);

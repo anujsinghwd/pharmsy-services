@@ -9,6 +9,94 @@ export interface LockedBatchRow {
   batchNumber: string;
 }
 
+const batchListSelect = {
+  id: true,
+  medicineId: true,
+  batchNumber: true,
+  mfgDate: true,
+  expiryDate: true,
+  purchasePrice: true,
+  mrp: true,
+  sellingPrice: true,
+  availableQtyBaseUnits: true,
+  nonSellableQtyBaseUnits: true,
+  medicine: {
+    select: {
+      id: true,
+      name: true,
+      code: true,
+      baseUnit: true,
+      sellingUnit: true,
+      conversionFactor: true,
+      isActive: true,
+    },
+  },
+} satisfies Prisma.MedicineBatchSelect;
+
+const medicineStockSelect = {
+  id: true,
+  code: true,
+  name: true,
+  genericSalt: true,
+  manufacturer: true,
+  baseUnit: true,
+  sellingUnit: true,
+  conversionFactor: true,
+  minStockLevel: true,
+  batches: {
+    select: {
+      availableQtyBaseUnits: true,
+      nonSellableQtyBaseUnits: true,
+      expiryDate: true,
+      purchasePrice: true,
+    },
+    orderBy: { expiryDate: 'asc' },
+  },
+} satisfies Prisma.MedicineSelect;
+
+const movementListSelect = {
+  id: true,
+  movementType: true,
+  qtyChangeBaseUnits: true,
+  balanceAfterBaseUnits: true,
+  referenceType: true,
+  referenceId: true,
+  reason: true,
+  createdAt: true,
+  medicine: {
+    select: {
+      name: true,
+      baseUnit: true,
+    },
+  },
+  batch: {
+    select: {
+      batchNumber: true,
+    },
+  },
+  createdBy: {
+    select: {
+      fullName: true,
+      role: true,
+    },
+  },
+} satisfies Prisma.StockMovementSelect;
+
+const openingStockMedicineSelect = {
+  id: true,
+  code: true,
+  name: true,
+  genericSalt: true,
+  dosageForm: true,
+  baseUnit: true,
+  sellingUnit: true,
+  conversionFactor: true,
+  gstRate: true,
+  mrp: true,
+  defaultPurchasePrice: true,
+  defaultSellingPrice: true,
+} satisfies Prisma.MedicineSelect;
+
 function buildBatchesWhere(
   pharmacyId: string,
   options: {
@@ -72,7 +160,7 @@ export const inventoryRepository = {
   ) {
     return db.medicineBatch.findMany({
       where: buildBatchesWhere(pharmacyId, options),
-      include: { medicine: true },
+      select: batchListSelect,
       orderBy: { expiryDate: 'asc' },
       ...(options.skip !== undefined ? { skip: options.skip } : {}),
       ...(options.take !== undefined ? { take: options.take } : {}),
@@ -112,9 +200,11 @@ export const inventoryRepository = {
             }
           : {}),
       },
-      include: {
+      select: {
+        ...medicineStockSelect,
         batches: {
           where: { pharmacyId, isActive: true },
+          select: medicineStockSelect.batches.select,
           orderBy: { expiryDate: 'asc' },
         },
       },
@@ -239,22 +329,7 @@ export const inventoryRepository = {
   ) {
     return db.stockMovement.findMany({
       where: buildMovementsWhere(pharmacyId, options),
-      include: {
-        medicine: {
-          select: {
-            id: true,
-            name: true,
-            code: true,
-            baseUnit: true,
-            sellingUnit: true,
-            conversionFactor: true,
-          },
-        },
-        batch: { select: { id: true, batchNumber: true, expiryDate: true } },
-        createdBy: {
-          select: { id: true, fullName: true, username: true, role: true },
-        },
-      },
+      select: movementListSelect,
       orderBy: { createdAt: 'desc' },
       ...(options.skip !== undefined ? { skip: options.skip } : {}),
       take: options.take ?? 250,
@@ -267,5 +342,34 @@ export const inventoryRepository = {
     db: DbClient = prisma,
   ) {
     return db.stockMovement.count({ where: buildMovementsWhere(pharmacyId, options) });
+  },
+
+  searchOpeningStockMedicines(
+    pharmacyId: string,
+    options: { query?: string; limit?: number } = {},
+    db: DbClient = prisma,
+  ) {
+    const q = options.query?.trim() ?? '';
+    const take = Math.max(1, Math.min(options.limit ?? 15, 25));
+    return db.medicine.findMany({
+      where: {
+        pharmacyId,
+        isActive: true,
+        ...(q
+          ? {
+              OR: [
+                { name: { contains: q, mode: 'insensitive' } },
+                { code: { contains: q, mode: 'insensitive' } },
+                { genericSalt: { contains: q, mode: 'insensitive' } },
+                { brandName: { contains: q, mode: 'insensitive' } },
+                { barcode: { contains: q, mode: 'insensitive' } },
+              ],
+            }
+          : {}),
+      },
+      select: openingStockMedicineSelect,
+      orderBy: { name: 'asc' },
+      take,
+    });
   },
 };

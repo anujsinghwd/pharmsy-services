@@ -35,6 +35,22 @@ purchasesRouter.get('/', async (req, res) => {
   res.json(purchases);
 });
 
+purchasesRouter.get('/summary', async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+  const supplierId =
+    typeof req.query.supplierId === 'string' ? req.query.supplierId : undefined;
+  const pagination = parsePaginationQuery(req.query) ?? {
+    page: 1,
+    pageSize: 15,
+  };
+  const result = await purchasesService.listSummaryPaginated(
+    req.user!.pharmacyId,
+    { query: q, supplierId },
+    pagination,
+  );
+  res.json(result);
+});
+
 purchasesRouter.get('/returns', async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q : undefined;
   const pagination = parsePaginationQuery(req.query);

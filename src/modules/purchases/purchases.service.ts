@@ -179,6 +179,50 @@ export const purchasesService = {
     );
   },
 
+  async listSummaryPaginated(
+    pharmacyId: string,
+    options: { query?: string; supplierId?: string },
+    pagination: PaginationParams,
+  ) {
+    const [paged, agg] = await Promise.all([
+      runPaginatedQuery(
+        () => purchasesRepository.countAll(pharmacyId, options),
+        (skip, take) =>
+          purchasesRepository.findSummaryList(pharmacyId, { ...options, skip, take }),
+        pagination,
+      ),
+      purchasesRepository.aggregateSummary(pharmacyId, options),
+    ]);
+
+    const totalAmount = Number(agg._sum.totalAmount ?? 0);
+    const totalPaid = Number(agg._sum.paidAmount ?? 0);
+    const totalGst = Number(agg._sum.gstAmount ?? 0);
+
+    return {
+      items: paged.items.map((row) => ({
+        id: row.id,
+        invoiceDate: row.invoiceDate,
+        supplierInvoiceNumber: row.supplierInvoiceNumber,
+        supplier: row.supplier,
+        itemCount: row._count.items,
+        gstAmount: row.gstAmount,
+        totalAmount: row.totalAmount,
+        paymentStatus: row.paymentStatus,
+      })),
+      total: paged.total,
+      page: paged.page,
+      pageSize: paged.pageSize,
+      totalPages: paged.totalPages,
+      summary: {
+        invoiceCount: agg._count._all,
+        totalGst: Number(totalGst.toFixed(2)),
+        totalAmount: Number(totalAmount.toFixed(2)),
+        totalPaid: Number(totalPaid.toFixed(2)),
+        totalPayable: Number(Math.max(0, totalAmount - totalPaid).toFixed(2)),
+      },
+    };
+  },
+
   listReturns(pharmacyId: string, query?: string) {
     return purchasesRepository.findReturns(pharmacyId, query);
   },

@@ -1,7 +1,18 @@
 import type { PaymentStatus, Prisma } from '@prisma/client';
 import { prisma, type DbClient } from '../../db/prisma.js';
 
-const purchaseInclude = {
+const purchaseDetailSelect = {
+  id: true,
+  supplierId: true,
+  supplierInvoiceNumber: true,
+  invoiceDate: true,
+  subtotal: true,
+  discountAmount: true,
+  gstAmount: true,
+  totalAmount: true,
+  paidAmount: true,
+  paymentStatus: true,
+  notes: true,
   supplier: {
     select: {
       id: true,
@@ -11,9 +22,19 @@ const purchaseInclude = {
       address: true,
     },
   },
-  createdBy: { select: { id: true, fullName: true } },
   items: {
-    include: {
+    select: {
+      id: true,
+      medicineId: true,
+      batchId: true,
+      qtyBaseUnits: true,
+      freeQtyBaseUnits: true,
+      purchasePrice: true,
+      mrp: true,
+      discountPct: true,
+      gstRate: true,
+      gstAmount: true,
+      lineTotal: true,
       medicine: {
         select: {
           id: true,
@@ -24,10 +45,38 @@ const purchaseInclude = {
           conversionFactor: true,
         },
       },
-      batch: true,
+      batch: {
+        select: {
+          batchNumber: true,
+          expiryDate: true,
+          sellingPrice: true,
+          availableQtyBaseUnits: true,
+        },
+      },
     },
   },
-} as const;
+} satisfies Prisma.PurchaseInvoiceSelect;
+
+const purchaseSummarySelect = {
+  id: true,
+  invoiceDate: true,
+  supplierInvoiceNumber: true,
+  supplier: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
+  gstAmount: true,
+  totalAmount: true,
+  paidAmount: true,
+  paymentStatus: true,
+  _count: {
+    select: {
+      items: true,
+    },
+  },
+} satisfies Prisma.PurchaseInvoiceSelect;
 
 export interface PreparedPurchaseItem {
   medicineId: string;
@@ -92,10 +141,40 @@ export const purchasesRepository = {
   ) {
     return db.purchaseInvoice.findMany({
       where: buildPurchaseWhere(pharmacyId, options),
-      include: purchaseInclude,
+      select: purchaseDetailSelect,
       orderBy: { invoiceDate: 'desc' },
       ...(options.skip !== undefined ? { skip: options.skip } : {}),
       take: options.take ?? 100,
+    });
+  },
+
+  findSummaryList(
+    pharmacyId: string,
+    options: { query?: string; supplierId?: string; skip?: number; take?: number } = {},
+    db: DbClient = prisma,
+  ) {
+    return db.purchaseInvoice.findMany({
+      where: buildPurchaseWhere(pharmacyId, options),
+      select: purchaseSummarySelect,
+      orderBy: { invoiceDate: 'desc' },
+      ...(options.skip !== undefined ? { skip: options.skip } : {}),
+      take: options.take ?? 15,
+    });
+  },
+
+  aggregateSummary(
+    pharmacyId: string,
+    options: { query?: string; supplierId?: string } = {},
+    db: DbClient = prisma,
+  ) {
+    return db.purchaseInvoice.aggregate({
+      where: buildPurchaseWhere(pharmacyId, options),
+      _count: { _all: true },
+      _sum: {
+        gstAmount: true,
+        totalAmount: true,
+        paidAmount: true,
+      },
     });
   },
 
@@ -110,7 +189,7 @@ export const purchasesRepository = {
   findByIdInPharmacy(id: string, pharmacyId: string, db: DbClient = prisma) {
     return db.purchaseInvoice.findFirst({
       where: { id, pharmacyId },
-      include: purchaseInclude,
+      select: purchaseDetailSelect,
     });
   },
 
@@ -168,7 +247,7 @@ export const purchasesRepository = {
         createdById: data.createdById,
         items: { create: data.items },
       },
-      include: purchaseInclude,
+      select: purchaseDetailSelect,
     });
   },
 
@@ -206,7 +285,7 @@ export const purchasesRepository = {
         notes: data.notes,
         items: { create: data.items },
       },
-      include: purchaseInclude,
+      select: purchaseDetailSelect,
     });
   },
 

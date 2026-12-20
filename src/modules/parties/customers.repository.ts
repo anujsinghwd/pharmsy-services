@@ -21,6 +21,17 @@ export const customerSafeSelect = {
   updatedAt: true,
 } satisfies Prisma.CustomerSelect;
 
+export const customerPosSelect = {
+  id: true,
+  name: true,
+  phone: true,
+  defaultDiscountPct: true,
+  isCreditAllowed: true,
+  creditLimit: true,
+  currentBalance: true,
+  isDefaultCash: true,
+} satisfies Prisma.CustomerSelect;
+
 function buildCustomerWhere(
   pharmacyId: string,
   options: { query?: string; includeInactive?: boolean },
@@ -52,6 +63,20 @@ export const customersRepository = {
       orderBy: [{ isDefaultCash: 'desc' }, { name: 'asc' }],
       ...(options.skip !== undefined ? { skip: options.skip } : {}),
       ...(options.take !== undefined ? { take: options.take } : {}),
+    });
+  },
+
+  searchForPos(
+    pharmacyId: string,
+    options: { query?: string; limit?: number },
+    db: DbClient = prisma,
+  ) {
+    const take = Math.max(1, Math.min(options.limit ?? 10, 25));
+    return db.customer.findMany({
+      where: buildCustomerWhere(pharmacyId, { query: options.query, includeInactive: false }),
+      select: customerPosSelect,
+      orderBy: [{ isDefaultCash: 'desc' }, { name: 'asc' }],
+      take,
     });
   },
 

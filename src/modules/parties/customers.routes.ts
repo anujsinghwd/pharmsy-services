@@ -8,6 +8,14 @@ import { customersService } from './customers.service.js';
 export const customersRouter = Router();
 customersRouter.use(authenticate);
 
+customersRouter.get('/pos-search', async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+  const rawLimit = typeof req.query.limit === 'string' ? Number(req.query.limit) : 10;
+  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(Math.trunc(rawLimit), 25)) : 10;
+  const customers = await customersService.listForPos(req.user!.pharmacyId, q, limit);
+  res.json(customers);
+});
+
 customersRouter.get('/', async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q : undefined;
   const includeInactive = req.query.includeInactive === 'true';

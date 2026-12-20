@@ -328,6 +328,13 @@ export const inventoryService = {
     );
   },
 
+  searchOpeningStockMedicines(pharmacyId: string, query?: string, limit = 15) {
+    return inventoryRepository.searchOpeningStockMedicines(pharmacyId, {
+      query,
+      limit,
+    });
+  },
+
   async adjustStock(pharmacyId: string, actorId: string, input: AdjustmentInput) {
     return prisma.$transaction(async (tx) => {
       const locked = await inventoryRepository.lockBatchForUpdate(

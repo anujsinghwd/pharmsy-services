@@ -134,9 +134,7 @@ export const paymentsService = {
         invoiceNumber: inv.invoiceNumber,
         invoiceDate: inv.invoiceDate,
         totalAmount: Number(inv.totalAmount),
-        paidAmount: Number(inv.paidAmount),
         balanceDue: Number(inv.balanceDue),
-        paymentStatus: inv.paymentStatus,
       }));
     }
 
@@ -149,11 +147,9 @@ export const paymentsService = {
       invoiceNumber: inv.supplierInvoiceNumber,
       invoiceDate: inv.invoiceDate,
       totalAmount: Number(inv.totalAmount),
-      paidAmount: Number(inv.paidAmount),
       balanceDue: Number(
         Math.max(0, Number(inv.totalAmount) - Number(inv.paidAmount)).toFixed(2),
       ),
-      paymentStatus: inv.paymentStatus,
     }));
   },
 

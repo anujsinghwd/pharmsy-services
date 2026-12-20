@@ -99,6 +99,24 @@ inventoryRouter.post(
   },
 );
 
+inventoryRouter.get(
+  '/opening-stock/medicines',
+  requireRoles(UserRole.OWNER, UserRole.PHARMACIST, UserRole.STOCK_MANAGER),
+  async (req, res) => {
+    const query = typeof req.query.q === 'string' ? req.query.q : undefined;
+    const rawLimit = Number(req.query.limit);
+    const limit = Number.isFinite(rawLimit)
+      ? Math.max(1, Math.min(Math.trunc(rawLimit), 25))
+      : 15;
+    const medicines = await inventoryService.searchOpeningStockMedicines(
+      req.user!.pharmacyId,
+      query,
+      limit,
+    );
+    res.json(medicines);
+  },
+);
+
 inventoryRouter.post(
   '/opening-stock',
   requireRoles(UserRole.OWNER, UserRole.PHARMACIST, UserRole.STOCK_MANAGER),

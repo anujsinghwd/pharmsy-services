@@ -7,26 +7,41 @@ import {
 } from '@prisma/client';
 import { prisma, type DbClient } from '../../db/prisma.js';
 
-const paymentInclude = {
-  customer: { select: { id: true, name: true, phone: true, currentBalance: true } },
-  supplier: { select: { id: true, name: true, phone: true, currentBalance: true } },
-  createdBy: { select: { id: true, fullName: true } },
+const paymentListSelect = {
+  id: true,
+  direction: true,
+  customerId: true,
+  supplierId: true,
+  mode: true,
+  amount: true,
+  unallocatedAmount: true,
+  referenceNumber: true,
+  notes: true,
+  paymentDate: true,
+  customer: { select: { name: true, currentBalance: true } },
+  supplier: { select: { name: true, currentBalance: true } },
   allocations: {
-    include: {
-      saleInvoice: {
-        select: { id: true, invoiceNumber: true, totalAmount: true, balanceDue: true },
-      },
-      purchaseInvoice: {
-        select: {
-          id: true,
-          supplierInvoiceNumber: true,
-          totalAmount: true,
-          paidAmount: true,
-        },
-      },
+    select: {
+      id: true,
+      allocatedAmount: true,
+      saleInvoice: { select: { invoiceNumber: true } },
+      purchaseInvoice: { select: { supplierInvoiceNumber: true } },
     },
   },
-} as const;
+} satisfies Prisma.PaymentSelect;
+
+const paymentActionSelect = {
+  id: true,
+  direction: true,
+  customerId: true,
+  supplierId: true,
+  mode: true,
+  amount: true,
+  allocatedAmount: true,
+  unallocatedAmount: true,
+  referenceNumber: true,
+  notes: true,
+} satisfies Prisma.PaymentSelect;
 
 function buildPaymentWhere(
   pharmacyId: string,
@@ -69,7 +84,7 @@ export const paymentsRepository = {
   ) {
     return db.payment.findMany({
       where: buildPaymentWhere(pharmacyId, options),
-      include: paymentInclude,
+      select: paymentListSelect,
       orderBy: { paymentDate: 'desc' },
       ...(options.skip !== undefined ? { skip: options.skip } : {}),
       take: options.take ?? 200,
@@ -91,7 +106,7 @@ export const paymentsRepository = {
   findByIdInPharmacy(id: string, pharmacyId: string, db: DbClient = prisma) {
     return db.payment.findFirst({
       where: { id, pharmacyId },
-      include: paymentInclude,
+      select: paymentActionSelect,
     });
   },
 
@@ -112,9 +127,7 @@ export const paymentsRepository = {
         invoiceNumber: true,
         invoiceDate: true,
         totalAmount: true,
-        paidAmount: true,
         balanceDue: true,
-        paymentStatus: true,
       },
       orderBy: { invoiceDate: 'asc' },
     });
@@ -137,7 +150,6 @@ export const paymentsRepository = {
         invoiceDate: true,
         totalAmount: true,
         paidAmount: true,
-        paymentStatus: true,
       },
       orderBy: { invoiceDate: 'asc' },
     });
@@ -179,7 +191,7 @@ export const paymentsRepository = {
         createdById: data.createdById,
         allocations: { create: data.allocations },
       },
-      include: paymentInclude,
+      select: paymentListSelect,
     });
   },
 
@@ -202,7 +214,7 @@ export const paymentsRepository = {
         unallocatedAmount,
         allocations: { create: allocations },
       },
-      include: paymentInclude,
+      select: paymentListSelect,
     });
   },
 
@@ -219,7 +231,7 @@ export const paymentsRepository = {
     return db.payment.update({
       where: { id: paymentId, pharmacyId },
       data,
-      include: paymentInclude,
+      select: paymentListSelect,
     });
   },
 };
