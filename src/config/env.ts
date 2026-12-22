@@ -12,6 +12,9 @@ const envSchema = z.object({
   CSRF_SECRET: z.string().min(16).optional(),
   INTEGRATION_ENCRYPTION_KEY: z.string().min(16).optional(),
   PII_ENCRYPTION_KEY: z.string().min(16).optional(),
+  SCAN_SERVICE_URL: z.string().url().default('http://127.0.0.1:8100'),
+  SCAN_SERVICE_API_KEY: z.string().optional(),
+  SCAN_SERVICE_TIMEOUT_MS: z.coerce.number().int().positive().default(120000),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
 });
 

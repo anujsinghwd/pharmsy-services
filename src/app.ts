@@ -37,6 +37,10 @@ export function createApp() {
       allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
     }),
   );
+  // Allow larger base64 payloads only for multi-bill purchase invoice scanning
+  const scanJsonParser = express.json({ limit: '30mb' });
+  app.use('/api/purchases/scan', scanJsonParser);
+  app.use('/purchases/scan', scanJsonParser);
   app.use(express.json({ limit: '8mb' }));
   app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
   app.use(csrfProtection);

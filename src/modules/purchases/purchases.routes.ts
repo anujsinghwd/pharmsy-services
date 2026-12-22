@@ -8,6 +8,8 @@ import {
   purchaseReturnSchema,
   updatePurchaseSchema,
 } from './purchases.schema.js';
+import { scanPurchaseBillSchema } from './purchaseScan.schema.js';
+import { purchaseScanService } from './purchaseScan.service.js';
 import { purchasesService } from './purchases.service.js';
 
 export const purchasesRouter = Router();
@@ -66,6 +68,24 @@ purchasesRouter.get('/returns', async (req, res) => {
   const returns = await purchasesService.listReturns(req.user!.pharmacyId, q);
   res.json(returns);
 });
+
+purchasesRouter.get('/scan/health', async (_req, res) => {
+  const status = await purchaseScanService.getHealth();
+  res.json(status);
+});
+
+purchasesRouter.post(
+  '/scan',
+  requireRoles(UserRole.OWNER, UserRole.STOCK_MANAGER, UserRole.PHARMACIST),
+  validateBody(scanPurchaseBillSchema),
+  async (req, res) => {
+    const result = await purchaseScanService.scanAndMatch(
+      req.user!.pharmacyId,
+      req.body,
+    );
+    res.json(result);
+  },
+);
 
 purchasesRouter.get('/:id', async (req, res) => {
   const purchase = await purchasesService.getById(
