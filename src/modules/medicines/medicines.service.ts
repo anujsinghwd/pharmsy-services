@@ -32,11 +32,29 @@ function normalizeRequiredNumber(val: unknown): unknown {
   return val;
 }
 
+function normalizeOptionalText(val: unknown): string | undefined {
+  if (val === undefined || val === null) return undefined;
+  const trimmed = String(val).trim();
+  return trimmed === '' ? undefined : trimmed;
+}
+
 function normalizeImportRow(raw: Record<string, unknown>): Record<string, unknown> {
   return {
     ...raw,
-    code: typeof raw.code === 'string' ? raw.code.trim() : raw.code !== undefined && raw.code !== null ? String(raw.code).trim() : raw.code,
-    name: typeof raw.name === 'string' ? raw.name.trim() : raw.name !== undefined && raw.name !== null ? String(raw.name).trim() : raw.name,
+    code: normalizeOptionalText(raw.code) ?? '',
+    name: normalizeOptionalText(raw.name) ?? '',
+    brandName: normalizeOptionalText(raw.brandName),
+    genericSalt: normalizeOptionalText(raw.genericSalt),
+    strength: normalizeOptionalText(raw.strength),
+    manufacturer: normalizeOptionalText(raw.manufacturer),
+    category: normalizeOptionalText(raw.category),
+    dosageForm: normalizeOptionalText(raw.dosageForm),
+    packing: normalizeOptionalText(raw.packing),
+    baseUnit: normalizeOptionalText(raw.baseUnit),
+    sellingUnit: normalizeOptionalText(raw.sellingUnit),
+    hsn: normalizeOptionalText(raw.hsn),
+    barcode: normalizeOptionalText(raw.barcode),
+    scheduleClass: normalizeOptionalText(raw.scheduleClass),
     conversionFactor: normalizeOptionalNumber(raw.conversionFactor),
     gstRate: normalizeOptionalNumber(raw.gstRate),
     minStockLevel: normalizeOptionalNumber(raw.minStockLevel),
