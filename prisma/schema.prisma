@@ -99,6 +99,7 @@ model Pharmacy {
   address             String
   city                String?
   state               String?
+  country             String?  @default("India")
   pincode             String?
   phone               String
   email               String?
@@ -257,9 +258,19 @@ model Supplier {
   contactPerson  String?
   phone          String
   email          String?
-  gstin          String?
-  address        String?
-  openingBalance Decimal  @default(0) @db.Decimal(12, 2)
+  gstin             String?
+  dlNumber          String?
+  address           String?
+  city              String?
+  state             String?
+  country           String?  @default("India")
+  creditPeriodDays  Int?
+  paymentTerms      String?
+  bankName          String?
+  bankAccountNumber String?
+  bankIfscCode      String?
+  upiId             String?
+  openingBalance    Decimal  @default(0) @db.Decimal(12, 2)
   currentBalance Decimal  @default(0) @db.Decimal(12, 2)
   isActive       Boolean  @default(true)
   createdAt      DateTime @default(now())

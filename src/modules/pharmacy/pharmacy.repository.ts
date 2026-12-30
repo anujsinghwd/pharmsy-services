@@ -21,6 +21,7 @@ export const pharmacyRepository = {
       address: string;
       city?: string;
       state?: string;
+      country?: string;
       pincode?: string;
       phone: string;
       email?: string;

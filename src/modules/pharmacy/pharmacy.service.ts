@@ -40,6 +40,7 @@ export const pharmacyService = {
           address: input.address,
           city: input.city,
           state: input.state,
+          country: input.country ?? 'India',
           pincode: input.pincode,
           phone: input.phone,
           email: input.email,

@@ -115,6 +115,16 @@ export const suppliersService = {
       name: supplier.name,
       phone: supplier.phone,
       gstin: supplier.gstin,
+      dlNumber: supplier.dlNumber,
+      city: supplier.city,
+      state: supplier.state,
+      country: supplier.country,
+      creditPeriodDays: supplier.creditPeriodDays,
+      paymentTerms: supplier.paymentTerms,
+      bankName: supplier.bankName,
+      bankAccountNumber: supplier.bankAccountNumber,
+      bankIfscCode: supplier.bankIfscCode,
+      upiId: supplier.upiId,
       isActive: supplier.isActive,
     };
 
